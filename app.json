@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/BrandLumora-Black.png",
     "scheme": "lumora",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
     },
@@ -14,20 +14,26 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/BrandLumora-Black.png",
         "backgroundColor": "#ffffff"
-      },
-      "edgeToEdgeEnabled": true
-    },
-    "splash": {
-      "image": "./assets/images/BrandLumora-Black.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      }
     },
     "web": {
       "favicon": "./assets/images/BrandLumora-Black.png"
     },
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "plugins": [
+      "expo-font",
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/BrandLumora-Black.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff",
+          "imageWidth": 200
+        }
+      ]
+    ]
   }
 }
-
