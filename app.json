@@ -6,28 +6,35 @@
     "orientation": "portrait",
     "icon": "./assets/images/BrandLumora-Black.png",
     "scheme": "lumora",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/BrandLumora-Black.png",
-        "backgroundColor": "#ffffff"
-      },
-      "edgeToEdgeEnabled": true
-    },
-    "splash": {
-      "image": "./assets/images/BrandLumora-Black.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+        "backgroundColor": "#f4f2ee"
+      }
     },
     "web": {
       "favicon": "./assets/images/BrandLumora-Black.png"
     },
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "plugins": [
+      "expo-font",
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/BrandLumora-Black.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#f4f2ee",
+          "imageWidth": 200
+        }
+      ]
+    ],
+    "backgroundColor": "#f4f2ee"
   }
 }
-
