@@ -5,10 +5,13 @@ import { Text, TouchableOpacity, View } from "react-native";
 import { Photo } from "@/components/ui/photo";
 import type { Product } from "@/data";
 import { useI18n } from "@/i18n";
+import { useWishlist } from "@/features/wishlist/store";
 import { Price } from "./price";
 
 export function ProductCard({ item, className = "w-40 mr-3" }: { item: Product; className?: string }) {
   const { t } = useI18n();
+  const liked = useWishlist((state) => state.ids.includes(item.id));
+  const toggle = useWishlist((state) => state.toggle);
 
   return (
     <TouchableOpacity
@@ -16,14 +19,18 @@ export function ProductCard({ item, className = "w-40 mr-3" }: { item: Product; 
       activeOpacity={0.85}
       onPress={() => router.push(`/product/detail-product?id=${item.id}`)}
     >
-      <Photo source={item.image} className="w-full aspect-[3/4] bg-sand">
+      <Photo source={item.image} className="w-full aspect-[4/5] rounded-2xl bg-sand">
         {item.discount > 0 && (
-          <View className="absolute left-2 top-2 bg-surface px-2 py-1">
+          <View className="absolute left-2 top-2 rounded-full bg-surface px-2 py-1">
             <Text className="text-[10px] font-semibold text-danger">-{item.discount}%</Text>
           </View>
         )}
-        <TouchableOpacity className="absolute right-1 top-1 p-2" accessibilityLabel={t("product.addToWishlist")}>
-          <Heart size={18} color="#1c1a17" />
+        <TouchableOpacity
+          className="absolute right-2 top-2 rounded-full bg-surface/80 p-2"
+          onPress={() => toggle(item.id)}
+          accessibilityLabel={t(liked ? "wishlist.remove" : "wishlist.add")}
+        >
+          <Heart size={16} color="#141414" fill={liked ? "#141414" : "none"} />
         </TouchableOpacity>
       </Photo>
 

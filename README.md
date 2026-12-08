@@ -17,7 +17,7 @@ assets/            images and fonts
 src/
   app/             screens (file-based routing)
   components/      shared layout components (headers)
-  features/        domain components: account, catalog, order
+  features/        domain components: account, catalog, home, order
   data/            static data
   i18n/            translation provider and messages (id, en)
   lib/             price and date helpers

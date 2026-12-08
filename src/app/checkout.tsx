@@ -1,130 +1,72 @@
-import { Photo } from "@/components/ui/photo";
-import React from "react";
-import { View, Text, TextInput, TouchableOpacity, ScrollView } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { Truck, HelpCircle, CheckCircle } from "lucide-react-native";
-import { product } from "@/data";
-import Header from "@/components/layout/back-header";
-import { formatRupiah } from "@/lib/format";
+import { router } from "expo-router";
+import { useState } from "react";
+import { Text } from "react-native";
+
+import { Screen } from "@/components/layout/screen";
+import { Accordion } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
+import { Card, EmptyState, Rows } from "@/components/ui/card";
+import { Field } from "@/components/ui/field";
+import { AddressFields } from "@/features/account/profile-fields";
+import { LineItem } from "@/features/cart/line-item";
+import { priceLines, useCart } from "@/features/cart/store";
+import { VoucherForm } from "@/features/order/voucher-form";
 import { useI18n } from "@/i18n";
+import { formatRupiah } from "@/lib/format";
 
 export default function CheckoutScreen() {
   const { t } = useI18n();
+  const lines = useCart((state) => state.lines);
+  const { items, subtotal } = priceLines(lines);
+  const [submitted, setSubmitted] = useState(false);
+
+  if (items.length === 0) {
+    return (
+      <Screen title={t("checkout.title")}>
+        <EmptyState title={t("checkout.empty")} action={t("checkout.browse")} onPress={() => router.push("/shop")} />
+      </Screen>
+    );
+  }
+
   return (
-    <SafeAreaView className="flex-1 bg-canvas">
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        stickyHeaderIndices={[0]}
-      >
-        {/* Header */}
-        <Header title={t("checkout.title")} />
+    <Screen
+      title={t("checkout.title")}
+      footer={
+        <>
+          {submitted && <Text className="mb-2 text-center text-xs text-accent">{t("checkout.demo")}</Text>}
+          <Button label={`${t("checkout.placeOrder")} · ${formatRupiah(subtotal)}`} onPress={() => setSubmitted(true)} />
+        </>
+      }
+    >
+      <Text className="font-serif text-2xl text-ink">{t("checkout.contact")}</Text>
+      <Field label={t("checkout.email")} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
 
-        {/* Shipping Detail */}
-        <TouchableOpacity className="border border-line mx-4 p-4 flex-row justify-between items-center">
-          <View>
-            <Text className="font-semibold">{t("checkout.shippingDetail")}</Text>
-            <Text className="text-muted text-sm">{t("checkout.shippingDetailText")}</Text>
-          </View>
-          <Text className="text-xl">⌄</Text>
-        </TouchableOpacity>
+      <Text className="mt-2 font-serif text-2xl text-ink">{t("checkout.delivery")}</Text>
+      <AddressFields />
+      <Field label={t("checkout.note")} placeholder={t("checkout.notePlaceholder")} />
 
-        {/* Product Section */}
-        <View className="mt-6 px-4">
-          <Text className="font-semibold text-lg mb-3">{t("checkout.products")}</Text>
+      <Card className="mt-2 gap-4">
+        <Text className="font-serif text-2xl text-ink">{t("checkout.summary")}</Text>
+        {items.map((item) => (
+          <LineItem key={`${item.productId}-${item.size}`} item={item} />
+        ))}
+        <VoucherForm />
+        <Rows
+          rows={[
+            [t("checkout.subtotal"), formatRupiah(subtotal)],
+            [t("checkout.shipping"), t("checkout.shippingPending")],
+            [t("checkout.total"), formatRupiah(subtotal)],
+          ]}
+        />
+      </Card>
 
-          {product.map((item, index) => (
-            <View
-              key={index}
-              className="flex-row items-center justify-between mb-4"
-            >
-              <View className="flex-row gap-3">
-                <Photo
-                  source={item.image}
-                  className="w-16 h-20"
-                />
-                <View>
-                  <Text className="font-semibold">{item.name}</Text>
-                  <Text className="text-xs text-muted">
-                    {item.color} / {item.size}
-                  </Text>
-                  <Text className="text-xs text-muted">{t("checkout.quantity", { count: 1 })}</Text>
-                  <Text className="text-xs text-muted">
-                    {t("checkout.weight", { weight: item.weight })}
-                  </Text>
-                </View>
-              </View>
-              <Text className="font-semibold">{formatRupiah(item.price)}</Text>
-            </View>
-          ))}
-        </View>
-
-        {/* Note for Seller */}
-        <View className="mt-6 px-4">
-          <Text className="font-semibold mb-2">{t("checkout.note")}</Text>
-          <TextInput
-            placeholder={t("checkout.notePlaceholder")}
-            className="border border-line px-3 py-2"
-          />
-        </View>
-
-        {/* Price Summary */}
-        <View className="mt-6 px-4 gap-1">
-          <View className="flex-row justify-between">
-            <Text>{t("checkout.subtotal")}</Text>
-            <Text>
-              {formatRupiah(product.reduce((total, item) => total + item.price, 0))}
-            </Text>
-          </View>
-          <View className="flex-row justify-between">
-            <Text>{t("checkout.shipping")}</Text>
-            <Text>{formatRupiah(0)}</Text>
-          </View>
-          <View className="flex-row justify-between">
-            <Text>{t("checkout.discount")}</Text>
-            <Text>{formatRupiah(0)}</Text>
-          </View>
-          <View className="flex-row justify-between mt-2">
-            <Text className="font-semibold">{t("checkout.total")}</Text>
-            <Text className="font-semibold">
-              {formatRupiah(product.reduce((total, item) => total + item.price, 0))}
-            </Text>
-          </View>
-        </View>
-
-        {/* Place Order Button */}
-        <TouchableOpacity className="bg-ink mx-4 py-3 mt-6">
-          <Text className="text-white text-center font-semibold">{t("checkout.placeOrder")}</Text>
-        </TouchableOpacity>
-
-        {/* Help and Services */}
-        <View className="mt-8 px-4">
-          <Text className="font-semibold text-lg mb-4">{t("checkout.helpTitle")}</Text>
-
-          <TouchableOpacity className="flex-row justify-between items-center py-4 border-t border-line">
-            <View className="flex-row items-center gap-2">
-              <Truck size={18} color="black" />
-              <Text className="text-sm">{t("checkout.freeReturns")}</Text>
-            </View>
-            <Text className="text-xl">⌄</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity className="flex-row justify-between items-center py-4 border-t border-line">
-            <View className="flex-row items-center gap-2">
-              <HelpCircle size={18} color="black" />
-              <Text className="text-sm">{t("checkout.assist")}</Text>
-            </View>
-            <Text className="text-xl">⌄</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity className="flex-row justify-between items-center py-4 border-t border-b border-line">
-            <View className="flex-row items-center gap-2">
-              <CheckCircle size={18} color="black" />
-              <Text className="text-sm">{t("checkout.secure")}</Text>
-            </View>
-            <Text className="text-xl">⌄</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+      <Accordion
+        items={[
+          { title: t("checkout.help.shippingTitle"), content: t("checkout.help.shipping") },
+          { title: t("checkout.help.assistTitle"), content: t("checkout.help.assist") },
+          { title: t("checkout.help.secureTitle"), content: t("checkout.help.secure") },
+        ]}
+      />
+    </Screen>
   );
 }

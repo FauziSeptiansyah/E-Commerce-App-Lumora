@@ -1,207 +1,148 @@
-// screens/ProductDetail.tsx
-import { Photo } from "@/components/ui/photo";
-import React, { useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, FlatList, Dimensions } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { ArrowLeft, Heart, ShoppingBag } from "lucide-react-native";
+import { useState } from "react";
+import { ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Heart, ArrowLeft } from "lucide-react-native";
+
 import { Accordion } from "@/components/ui/accordion";
-import { product } from "@/data";
-import { useRouter } from "expo-router";
-import { useI18n } from "@/i18n";
+import { Button } from "@/components/ui/button";
+import { Photo } from "@/components/ui/photo";
+import { product, type Product } from "@/data";
 import { Price } from "@/features/catalog/price";
 import { ProductCard } from "@/features/catalog/product-card";
-import { formatRupiah } from "@/lib/format";
-import { finalPrice } from "@/lib/pricing";
+import { useCart } from "@/features/cart/store";
+import { useWishlist } from "@/features/wishlist/store";
+import { useI18n } from "@/i18n";
 
-export default function ProductDetail() {
-  const { t } = useI18n();
-  const item = product[0]; // contoh ambil produk pertama
-  const router = useRouter();
-  const [activeIndex, setActiveIndex] = useState(0);
-  const productList = product.slice(0, 4);
+export default function ProductDetailScreen() {
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const item = product.find((p) => String(p.id) === id) ?? product[0];
+  // The key resets size and gallery when another product is opened.
+  return <Detail key={item.id} item={item} />;
+}
 
-  // Ambil ukuran layar
-  const { width } = Dimensions.get("window");
+function Detail({ item }: { item: Product }) {
+  const { t, locale } = useI18n();
+  const { width } = useWindowDimensions();
+  const [activeImage, setActiveImage] = useState(0);
+  const [size, setSize] = useState(item.sizes[0]);
+  const [added, setAdded] = useState(false);
+  const add = useCart((state) => state.add);
+  const count = useCart((state) => state.lines.reduce((sum, line) => sum + line.quantity, 0));
+  const liked = useWishlist((state) => state.ids.includes(item.id));
+  const toggle = useWishlist((state) => state.toggle);
 
-  // Gabung image utama + image2 jadi array
-  const images = [item.image, item.image2].filter(Boolean);
-
-  // State untuk menyimpan ukuran yang dipilih
-  const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  const images = [item.image, item.image2];
+  const addToCart = () => {
+    add(item.id, size, item.stock);
+    setAdded(true);
+  };
+  const round = "h-11 w-11 items-center justify-center rounded-full bg-surface/90";
 
   return (
     <SafeAreaView className="flex-1 bg-canvas">
       <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Gambar Produk */}
-        <View className="relative">
-          <FlatList
-            data={images}
+        <View>
+          <ScrollView
             horizontal
             pagingEnabled
             showsHorizontalScrollIndicator={false}
-            keyExtractor={(_, index) => index.toString()}
-            onScroll={(e) => {
-              const index = Math.round(e.nativeEvent.contentOffset.x / width);
-              setActiveIndex(index);
-            }}
-            renderItem={({ item }) => (
-              <Photo
-                source={item}
-                className="w-full h-[500px]"
-                resizeMode="cover"
-                style={{ width }}
-              />
-            )}
+            scrollEventThrottle={16}
+            onScroll={(e) => setActiveImage(Math.round(e.nativeEvent.contentOffset.x / width))}
+          >
+            {images.map((source, index) => (
+              <Photo key={index} source={source} style={{ width, height: width * 1.25 }} />
+            ))}
+          </ScrollView>
+          <View className="absolute left-4 right-4 top-3 flex-row justify-between">
+            <TouchableOpacity className={round} onPress={() => (router.canGoBack() ? router.back() : router.replace("/home"))} accessibilityLabel="Back">
+              <ArrowLeft size={20} color="#141414" />
+            </TouchableOpacity>
+            <TouchableOpacity className={round} onPress={() => router.push("/cart")} accessibilityLabel={t("nav.cart")}>
+              <ShoppingBag size={20} color="#141414" />
+              {count > 0 && (
+                <View className="absolute -right-1 -top-1 h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1">
+                  <Text className="text-[10px] font-bold text-canvas">{count}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          </View>
+          <View className="absolute bottom-3 self-center flex-row gap-2">
+            {images.map((_, index) => (
+              <View key={index} className={`h-[3px] rounded-full ${index === activeImage ? "w-8 bg-ink" : "w-3 bg-ink/20"}`} />
+            ))}
+          </View>
+        </View>
+
+        <View className="gap-5 p-4">
+          <View className="flex-row items-start gap-3">
+            <View className="flex-1">
+              <Text className="font-serif text-3xl text-ink">{item.name}</Text>
+              <Price item={item} />
+            </View>
+            <TouchableOpacity className="h-11 w-11 items-center justify-center rounded-full border border-line" onPress={() => toggle(item.id)} accessibilityLabel={t(liked ? "wishlist.remove" : "wishlist.add")}>
+              <Heart size={18} color="#141414" fill={liked ? "#141414" : "none"} />
+            </TouchableOpacity>
+          </View>
+
+          <Text className="text-xs font-semibold uppercase tracking-widest text-ink">
+            {t("product.color")}: <Text className="text-muted">{item.color}</Text>
+          </Text>
+
+          <View className="gap-2">
+            <Text className="text-xs font-semibold uppercase tracking-widest text-ink">{t("product.size")}: {size}</Text>
+            <View className="flex-row gap-2">
+              {item.sizes.map((option) => (
+                <TouchableOpacity
+                  key={option}
+                  className={`h-12 w-12 items-center justify-center rounded-xl border ${option === size ? "border-ink bg-ink" : "border-line bg-surface"}`}
+                  onPress={() => {
+                    setSize(option);
+                    setAdded(false);
+                  }}
+                >
+                  <Text className={`text-xs font-semibold ${option === size ? "text-canvas" : "text-ink"}`}>{option}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+
+          <Text className="text-xs text-muted">{t("product.freeDelivery")} · #{item.sku}</Text>
+
+          <Accordion
+            items={[
+              { title: t("product.detail"), content: `${item.description[locale]}\n${t("product.weight", { weight: item.weight })}` },
+              { title: t("product.sizeChart"), content: t("product.sizeChartText") },
+              { title: t("product.delivery"), content: t("product.deliveryText") },
+            ]}
           />
 
-          {/* Back Button */}
-          <TouchableOpacity
-            onPress={() => router.back()}
-            className="absolute mt-12 left-4 bg-black/50 p-2 rounded-full"
-          >
-            <ArrowLeft size={22} color="white" />
-          </TouchableOpacity>
-
-          {/* Dot Indicator */}
-          <View className="absolute bottom-4 self-center flex-row space-x-2">
-            {images.map((_, index) => (
-              <View
-                key={index}
-                className={`w-2 h-2 rounded-full ${
-                  index === activeIndex ? "bg-surface" : "bg-gray-400"
-                }`}
-              />
-            ))}
+          <View>
+            <Text className="mb-4 font-serif text-2xl text-ink">{t("product.related")}</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              {product.filter((p) => p.id !== item.id && p.category === item.category).map((p) => (
+                <ProductCard key={p.id} item={p} />
+              ))}
+            </ScrollView>
           </View>
-        </View>
-
-        {/* Info Produk */}
-        <View className="px-4 py-4">
-          {/* Label Diskon */}
-          <View className="bg-danger px-2 py-1 mb-2 self-start">
-            <Text className="text-white text-xs font-bold">{t("catalog.discountOff", { percent: 49 })}</Text>
-          </View>
-
-          {/* Nama & Harga */}
-          <Text className="text-xl font-bold">{item.name}</Text>
-          <View className="flex-row items-center">
-            {item.discount > 0 ? (
-              <>
-                {/* Harga lama dicoret */}
-                <Text className="text-lg text-muted line-through mr-2">
-                  {formatRupiah(item.price)}
-                </Text>
-
-                {/* Harga baru tegas */}
-                <Text className="text-lg text-ink font-bold">{formatRupiah(finalPrice(item))}</Text>
-              </>
-            ) : (
-              /* Kalau gak ada diskon, langsung tampil harga normal */
-              <Text className="text-lg text-ink font-bold">{formatRupiah(item.price)}</Text>
-            )}
-          </View>
-
-          <Text className="text-sm text-muted mt-1">{t("cart.shippingNote")}</Text>
-
-          {/* Color */}
-          <Text className="mt-4 mb-2 font-semibold uppercase">{t("product.color")} {item.color}</Text>
-          <View className="p-2 w-16 border border-line">
-            <Photo
-              source={item.image2}
-              className="w-12 h-12 justify-center items-center"
-            />
-          </View>
-
-          {/* Size */}
-          <Text className="mt-4 mb-2 font-semibold uppercase">{t("product.size")}</Text>
-          <View className="flex-row">
-            {["XS", "S", "M", "L"].map((size) => {
-              const isActive = selectedSize === size;
-
-              return (
-                <TouchableOpacity
-                  key={size}
-                  onPress={() => setSelectedSize(size)}
-                  className={`w-12 h-12 border mr-2 items-center justify-center 
-              ${isActive ? "border-ink bg-line" : "border-line"}`}
-                >
-                  <Text
-                    className={`text-sm ${isActive ? "font-bold text-ink" : "text-ink"}`}
-                  >
-                    {size}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-
-          {/* Tombol */}
-          <View className="flex-row mt-4">
-            <TouchableOpacity className="flex-1 bg-ink py-3 mr-2">
-              <Text className="text-white text-center font-bold uppercase">{t("product.addToCart")}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity className="flex-1 border border-ink py-3">
-              <Text className="text-ink text-center font-bold uppercase">{t("product.buyNow")}</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Wishlist */}
-          <TouchableOpacity className="flex-row items-center mt-4">
-            <Heart size={18} color="black" />
-            <Text className="font-medium ml-2 uppercase">{t("product.addToWishlist")}</Text>
-          </TouchableOpacity>
-
-          {/* SKU */}
-          <Text className="text-xs text-muted mt-2">#SP25BFAB019140L</Text>
-
-          {/* Info Pengiriman */}
-          <View className="mt-4">
-            <Text className="text-sm">
-              • {t("product.freeDelivery")}
-            </Text>
-            <Text className="text-sm">• {t("product.call")}</Text>
-            <Text className="text-sm">• WhatsApp +971 52 679 9878</Text>
-          </View>
-
-          {/* Style it with */}
-          <Text className="mt-8 mb-4 font-serif text-2xl text-ink">{t("product.styleWith")}</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            {product.slice(0, 2).map((p) => (
-              <View key={p.id} className="mr-4 w-40">
-                <Photo
-                  source={p.image}
-                  className="w-full h-52"
-                  resizeMode="cover"
-                />
-                <Text className="mt-2">{p.name}</Text>
-                <Price item={p} />
-              </View>
-            ))}
-          </ScrollView>
-
-          {/* Accordion */}
-          <View className="mt-4">
-            <Accordion
-              items={[
-                { title: t("product.detail"), content: `${item.detail}
-${t("product.weight", { weight: item.weight })}` },
-                { title: t("product.sizeChart"), content: t("product.sizeChartText") },
-                { title: t("product.delivery"), content: t("product.deliveryText") },
-              ]}
-            />
-          </View>
-        </View>
-        
-        {/* You Might Also Like */}
-        <View className="px-4 mb-24">
-          <Text className="mb-4 font-serif text-2xl text-ink">{t("product.related")}</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            {productList.map((item) => (
-              <ProductCard key={item.id} item={item} />
-            ))}
-          </ScrollView>
         </View>
       </ScrollView>
+
+      <View className="border-t border-line p-3">
+        {added && <Text className="mb-2 text-center text-xs text-success">{t("product.added")}</Text>}
+        <View className="flex-row gap-2">
+          <Button className="flex-1" label={t("product.addToCart")} disabled={item.stock < 1} onPress={addToCart} />
+          <Button
+            label={t("product.buyNow")}
+            variant="outline"
+            disabled={item.stock < 1}
+            onPress={() => {
+              addToCart();
+              router.push("/checkout");
+            }}
+          />
+        </View>
+      </View>
     </SafeAreaView>
   );
 }

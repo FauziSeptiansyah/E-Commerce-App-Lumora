@@ -1,15 +1,8 @@
-import React from "react";
-import { View, Text, ScrollView } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import {
-  Bell,
-  Truck,
-  Gift,
-  ShoppingCart,
-  Megaphone,
-  Sparkles,
-} from "lucide-react-native";
-import Header from "@/components/layout/back-header";
+import { Bell, Gift, Megaphone, ShoppingCart, Sparkles, Truck } from "lucide-react-native";
+import { Text, View } from "react-native";
+
+import { Screen } from "@/components/layout/screen";
+import { Card } from "@/components/ui/card";
 import { useI18n } from "@/i18n";
 
 const notifications = [
@@ -54,47 +47,24 @@ const notifications = [
 export default function NotificationScreen() {
   const { t } = useI18n();
   return (
-    <SafeAreaView className="flex-1 bg-canvas">
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        stickyHeaderIndices={[0]}
-      >
-        {/* Header */}
-        <Header title={t("notification.title")} />
-
-        {/* List Notif */}
-        {notifications.map((item, index) => {
-          const IconComponent = item.icon;
-          return (
-            <View key={item.id}>
-              <View className="flex-row items-start gap-3 px-4 py-4">
-                {/* Icon with soft background */}
-                <View className="w-12 h-12 rounded-full border border-line items-center justify-center">
-                  <IconComponent size={22} color="black" />
-                </View>
-
-                {/* Content */}
-                <View className="flex-1">
-                  <View className="flex-row justify-between items-start mb-1">
-                    <Text className="text-md font-semibold text-ink flex-1 pr-2">
-                      {t(`notification.${item.key}.title`)}
-                    </Text>
-                    <Text className="text-[11px] text-muted">{t("notification.ago", { days: item.days })}</Text>
-                  </View>
-                  <Text className="text-muted text-sm leading-5">
-                    {t(`notification.${item.key}.message`)}
-                  </Text>
-                </View>
-              </View>
-
-              {/* Divider */}
-              {index !== notifications.length - 1 && (
-                <View className="h-[1px] bg-line mx-4" />
-              )}
+    <Screen title={t("notification.title")} right={<View />}>
+      {notifications.map((item) => {
+        const Icon = item.icon;
+        return (
+          <Card key={item.id} className="flex-row gap-3">
+            <View className="h-11 w-11 items-center justify-center rounded-full bg-sand">
+              <Icon size={20} color="#141414" />
             </View>
-          );
-        })}
-      </ScrollView>
-    </SafeAreaView>
+            <View className="flex-1 gap-1">
+              <View className="flex-row justify-between gap-2">
+                <Text className="flex-1 text-sm font-semibold text-ink">{t(`notification.${item.key}.title`)}</Text>
+                <Text className="text-[11px] text-muted">{t("notification.ago", { days: item.days })}</Text>
+              </View>
+              <Text className="text-sm text-muted">{t(`notification.${item.key}.message`)}</Text>
+            </View>
+          </Card>
+        );
+      })}
+    </Screen>
   );
 }

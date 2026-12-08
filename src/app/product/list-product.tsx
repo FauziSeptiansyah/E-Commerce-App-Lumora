@@ -1,48 +1,60 @@
-import React from "react";
-import { View, Text, ScrollView } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { ChevronDown } from "lucide-react-native";
+import { useState } from "react";
+import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+
+import { Screen } from "@/components/layout/screen";
+import { EmptyState } from "@/components/ui/card";
 import { product } from "@/data";
-import Header from "@/components/layout/header";
-import { useI18n } from "@/i18n";
 import { ProductGrid } from "@/features/catalog/product-card";
+import { useI18n } from "@/i18n";
+import { finalPrice } from "@/lib/pricing";
+
+const categories = ["all", "men", "women"] as const;
+const sorts = ["featured", "priceAsc", "priceDesc", "nameAsc"] as const;
+
+function Chips<T extends string>({ options, value, label, onChange }: {
+  options: readonly T[];
+  value: T;
+  label: (option: T) => string;
+  onChange: (option: T) => void;
+}) {
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
+      {options.map((option) => (
+        <TouchableOpacity
+          key={option}
+          className={`h-10 justify-center rounded-full border px-4 ${option === value ? "border-ink bg-ink" : "border-line"}`}
+          onPress={() => onChange(option)}
+          accessibilityState={{ selected: option === value }}
+        >
+          <Text className={`text-xs font-semibold ${option === value ? "text-canvas" : "text-ink"}`}>{label(option)}</Text>
+        </TouchableOpacity>
+      ))}
+    </ScrollView>
+  );
+}
+
+export function ProductList({ tab }: { tab?: boolean }) {
+  const { t } = useI18n();
+  const [category, setCategory] = useState<(typeof categories)[number]>("all");
+  const [sort, setSort] = useState<(typeof sorts)[number]>("featured");
+
+  const items = product.filter((item) => category === "all" || item.category === category);
+  if (sort === "priceAsc") items.sort((a, b) => finalPrice(a) - finalPrice(b));
+  if (sort === "priceDesc") items.sort((a, b) => finalPrice(b) - finalPrice(a));
+  if (sort === "nameAsc") items.sort((a, b) => a.name.localeCompare(b.name));
+
+  return (
+    <Screen tab={tab} title={t("catalog.title")}>
+      <View className="gap-2">
+        <Chips options={categories} value={category} onChange={setCategory} label={(key) => (key === "all" ? t("catalog.all") : t(`nav.${key}`))} />
+        <Chips options={sorts} value={sort} onChange={setSort} label={(key) => t(`catalog.sort.${key}`)} />
+      </View>
+      <Text className="text-xs text-muted">{t("catalog.showing", { shown: items.length, total: product.length })}</Text>
+      {items.length === 0 ? <EmptyState title={t("catalog.empty")} /> : <ProductGrid items={items} />}
+    </Screen>
+  );
+}
 
 export default function ListProductScreen() {
-  const { t } = useI18n();
-  return (
-    <SafeAreaView className="flex-1 bg-canvas">
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        stickyHeaderIndices={[0]}
-      >
-        {/* Header */}
-        <Header title={t("catalog.title")} />
-
-        {/* Filter & Sort */}
-        <View className="flex-row items-center justify-between px-4 py-3 border-b border-line bg-surface">
-          {/* Filter */}
-          <View className="flex-row items-center border border-line px-3 py-2">
-            <Text className="text-ink mr-2">{t("catalog.filter")}</Text>
-            <ChevronDown size={18} color="black" />
-          </View>
-
-          {/* Info */}
-          <Text className="text-xs text-muted">
-            {t("catalog.showing", { shown: 50, total: 168 })}
-          </Text>
-
-          {/* Sort / Features */}
-          <View className="flex-row items-center border border-line px-3 py-2">
-            <Text className="text-ink mr-2">{t("catalog.featured")}</Text>
-            <ChevronDown size={18} color="black" />
-          </View>
-        </View>
-
-        {/* Product Grid */}
-        <View className="px-4 py-4">
-          <ProductGrid items={product} />
-        </View>
-      </ScrollView>
-    </SafeAreaView>
-  );
+  return <ProductList />;
 }

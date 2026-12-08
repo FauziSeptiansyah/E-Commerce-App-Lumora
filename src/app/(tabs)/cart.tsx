@@ -1,118 +1,76 @@
-import { Photo } from "@/components/ui/photo";
-import {
-  View,
-  Text,
-  TextInput,
-  ScrollView,
-  TouchableOpacity,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { Trash2 } from "lucide-react-native";
-import { product } from "@/data";
 import { router } from "expo-router";
-import Header from "@/components/layout/header";
+import { Minus, Plus, Trash2 } from "lucide-react-native";
+import { Text, TouchableOpacity, View } from "react-native";
+
+import { Screen } from "@/components/layout/screen";
+import { Button } from "@/components/ui/button";
+import { Card, EmptyState } from "@/components/ui/card";
+import { Photo } from "@/components/ui/photo";
+import { priceLines, useCart } from "@/features/cart/store";
+import { VoucherForm } from "@/features/order/voucher-form";
 import { useI18n } from "@/i18n";
-import { ProductCard } from "@/features/catalog/product-card";
 import { formatRupiah } from "@/lib/format";
-import { finalPrice } from "@/lib/pricing";
 
 export default function CartScreen() {
   const { t } = useI18n();
-  // Product
-  const productList = product.slice(0, 4);
+  const { lines, setQuantity, remove } = useCart();
+  const { items, subtotal } = priceLines(lines);
 
-  // Hitung subtotal
-  const subtotal = product.reduce(
-    (acc, item) => acc + finalPrice(item),
-    0
-  );
+  if (items.length === 0) {
+    return (
+      <Screen tab title={t("cart.title")}>
+        <EmptyState title={t("cart.empty")} action={t("cart.browse")} onPress={() => router.push("/shop")} />
+      </Screen>
+    );
+  }
 
   return (
-    <SafeAreaView className="flex-1 bg-canvas">
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        stickyHeaderIndices={[0]}
-      >
-        {/* Header */}
-        <Header title={t("cart.title")} />
-
-        {/* Product Rows */}
-        <View className="py-4 px-4">
-          {product.map((item) => (
-            <View
-              key={item.id}
-              className="flex-row items-center justify-between border-b border-line pb-4 mb-4"
-            >
-              {/* Gambar */}
-              <Photo source={item.image} className="w-20 h-28" />
-
-              {/* Info produk */}
-              <View className="flex-1 ml-3">
-                <Text className="font-medium">{item.name}</Text>
-                <Text className="line-through text-muted text-xs">
-                  {formatRupiah(item.price)}
-                </Text>
-                <Text className="font-semibold text-sm">{formatRupiah(finalPrice(item))}</Text>
-                <Text className="text-muted text-xs">
-                  {t("product.weight", { weight: item.weight })}
-                </Text>
-              </View>
-
-              {/* Qty + Delete */}
-              <View className="items-center">
-                {/* Quantity Controls */}
-                <View className="flex-row items-center border border-line">
-                  <TouchableOpacity className="px-3 py-1">
-                    <Text className="text-lg">-</Text>
-                  </TouchableOpacity>
-                  <Text className="px-3">1</Text>
-                  <TouchableOpacity className="px-3 py-1">
-                    <Text className="text-lg">+</Text>
-                  </TouchableOpacity>
+    <Screen tab title={t("cart.title")}>
+      {items.map((item) => {
+        const { product, size, quantity } = item;
+        const step = (by: number) => setQuantity(product.id, size, quantity + by, product.stock);
+        return (
+          <Card key={`${product.id}-${size}`} className="flex-row gap-3">
+            <TouchableOpacity onPress={() => router.push(`/product/detail-product?id=${product.id}`)}>
+              <Photo source={product.image} className="h-28 w-[88px] rounded-xl bg-sand" />
+            </TouchableOpacity>
+            <View className="flex-1 justify-between">
+              <View className="flex-row items-start gap-2">
+                <View className="flex-1">
+                  <Text className="text-sm font-semibold text-ink" numberOfLines={1}>{product.name}</Text>
+                  <Text className="text-xs text-muted">{product.color} / {size}</Text>
                 </View>
-                {/* Delete Button */}
-                <TouchableOpacity className="mt-2">
-                  <Trash2 size={18} color="red" />
+                <TouchableOpacity onPress={() => remove(product.id, size)} accessibilityLabel={t("cart.removeItem", { name: product.name })}>
+                  <Trash2 size={18} color="#6f6a62" />
                 </TouchableOpacity>
               </View>
+
+              <View className="flex-row items-center justify-between">
+                <View className="flex-row items-center rounded-full border border-line">
+                  <TouchableOpacity className={`p-2.5 ${quantity <= 1 ? "opacity-30" : ""}`} disabled={quantity <= 1} onPress={() => step(-1)} accessibilityLabel={t("cart.decrease")}>
+                    <Minus size={14} color="#141414" />
+                  </TouchableOpacity>
+                  <Text className="w-6 text-center text-sm text-ink">{quantity}</Text>
+                  <TouchableOpacity className={`p-2.5 ${quantity >= product.stock ? "opacity-30" : ""}`} disabled={quantity >= product.stock} onPress={() => step(1)} accessibilityLabel={t("cart.increase")}>
+                    <Plus size={14} color="#141414" />
+                  </TouchableOpacity>
+                </View>
+                <Text className="text-sm font-semibold text-ink">{formatRupiah(item.total)}</Text>
+              </View>
             </View>
-          ))}
-        </View>
+          </Card>
+        );
+      })}
 
-        {/* Subtotal */}
-        <View className="border border-line p-4 mb-6 mx-4">
-          <View className="flex-row justify-between items-center mb-1">
-            <Text className="text-ink font-semibold text-xl">{t("cart.subtotal")}</Text>
-            <Text className="font-semibold text-xl">
-              {formatRupiah(subtotal)} IDR
-            </Text>
-          </View>
-          <Text className="text-muted text-sm mb-4">{t("cart.shippingNote")}</Text>
-
-          {/* Coupon Code */}
-          <Text className="text-ink font-medium text-md mb-2">{t("cart.couponTitle")}</Text>
-          <Text className="text-muted text-sm mb-2">{t("cart.couponText")}</Text>
-          <TextInput
-            placeholder={t("cart.couponPlaceholder")}
-            className="border border-line rounded-none px-4 py-3 mb-4"
-          />
-          <TouchableOpacity className="bg-ink py-3">
-            <Text className="text-white text-center font-semibold uppercase">
-              {t("cart.checkout")}
-            </Text>
-          </TouchableOpacity>
+      <Card className="gap-4">
+        <View className="flex-row justify-between">
+          <Text className="text-lg font-semibold text-ink">{t("cart.subtotal")}</Text>
+          <Text className="text-lg font-semibold text-ink">{formatRupiah(subtotal)}</Text>
         </View>
-
-        {/* You Might Also Like */}
-        <View className="px-4 mb-24">
-          <Text className="mb-4 font-serif text-2xl text-ink">{t("product.related")}</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            {productList.map((item) => (
-              <ProductCard key={item.id} item={item} />
-            ))}
-          </ScrollView>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+        <Text className="text-xs text-muted">{t("cart.shippingNote")}</Text>
+        <VoucherForm />
+        <Button label={t("cart.checkout")} onPress={() => router.push("/checkout")} />
+      </Card>
+    </Screen>
   );
 }
