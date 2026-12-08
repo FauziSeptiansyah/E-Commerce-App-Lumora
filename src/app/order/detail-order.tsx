@@ -1,129 +1,58 @@
-import { Photo } from "@/components/ui/photo";
-import { View, Text, ScrollView, TouchableOpacity } from "react-native";
-import React from "react";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { product } from "@/data";
-import Header from "@/components/layout/back-header";
+import { useLocalSearchParams } from "expo-router";
+import { Text } from "react-native";
+
+import { Screen } from "@/components/layout/screen";
+import { Button } from "@/components/ui/button";
+import { Card, Rows } from "@/components/ui/card";
+import { orders } from "@/data";
+import { LineItem } from "@/features/cart/line-item";
+import { priceLines } from "@/features/cart/store";
 import { useI18n } from "@/i18n";
-import { formatRupiah } from "@/lib/format";
-import { finalPrice } from "@/lib/pricing";
+import { formatDate, formatRupiah } from "@/lib/format";
 
 export default function DetailOrderScreen() {
-  const { t } = useI18n();
-  const order = {
-    invoice: "INV-LMA/20250702/249275",
-    purchaseDate: "2025-07-02 09:49:00",
-    courier: "sicepat - REG",
-    trackingNumber: "INV-LMA/20250702/249275",
-    address: "Jl.Edi Santoso, Rawageni, Depok, Jawabarat, 16467, Indonesia",
-    phoneNumber: "082112539215",
-    totalItem: 127000,
-    shippingCost: 0,
-    voucher: 0,
-  };
-
-  const productItem = product.find((p) => p.id === 1);
-  const itemPrice =
-    productItem?.price &&
-    finalPrice(productItem);
+  const { t, locale } = useI18n();
+  const { invoice } = useLocalSearchParams<{ invoice?: string }>();
+  const order = orders.find((item) => item.invoice === invoice) ?? orders[0];
+  const { items, subtotal } = priceLines(order.lines);
 
   return (
-    <SafeAreaView className="flex-1 bg-canvas">
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        stickyHeaderIndices={[0]}
-      >
-        {/* Header */}
-        <Header title={t("order.detailTitle")} />
-
-        <View className="py-4">
-          {/* Status & Invoice */}
-          <View className="border border-line mx-4 p-4 mb-4 bg-surface shadow-sm">
-            <Text className="text-md font-semibold mb-3">{t("order.status.awaitingPayment")}</Text>
-
-            {/* Row Info */}
-            <View className="flex-row mb-1">
-              <Text className="w-32 font-semibold text-ink text-sm">{t("order.invoice")}</Text>
-              <Text className="flex-1 text-ink text-sm">{order.invoice}</Text>
-            </View>
-            <View className="flex-row">
-              <Text className="w-32 font-semibold text-ink text-sm">{t("order.date")}</Text>
-              <Text className="flex-1 text-ink text-sm">{order.purchaseDate}</Text>
-            </View>
-          </View>
-
-          {/* Product Card */}
-          {productItem && (
-            <View className="border border-line mx-4 p-4 mb-4 bg-surface shadow-sm flex-row">
-              <Photo
-                source={productItem.image}
-                className="w-20 h-24"
-                resizeMode="cover"
-              />
-              <View className="flex-1 ml-4 justify-center">
-                <Text className="font-medium text-ink">
-                  {productItem.name}
-                </Text>
-                <Text className="text-sm text-muted">
-                  {productItem.color} / {productItem.size}
-                </Text>
-                <Text className="text-sm text-muted">
-                  1 x {formatRupiah(itemPrice ?? 0)} IDR
-                </Text>
-              </View>
-            </View>
-          )}
-
-          {/* Courier Info */}
-          <View className="border border-line mx-4 p-4 mb-4 bg-surface shadow-sm space-y-1">
-            {[
-              { label: t("order.courier"), value: order.courier },
-              { label: t("order.tracking"), value: order.trackingNumber },
-              { label: t("order.address"), value: order.address },
-              { label: t("order.phone"), value: order.phoneNumber },
-            ].map((item, idx) => (
-              <View key={idx} className="flex-row">
-                <Text className="w-32 font-semibold text-ink text-sm">
-                  {item.label}
-                </Text>
-                <Text className="flex-1 text-ink text-sm">{item.value}</Text>
-              </View>
-            ))}
-          </View>
-
-          {/* Payment Info */}
-          <View className="border border-line mx-4 p-4 mb-4 bg-surface shadow-sm space-y-1">
-            <View className="flex-row">
-              <Text className="w-32 font-semibold text-ink text-sm">{t("order.items")}</Text>
-              <Text className="flex-1 text-ink text-sm">
-                Rp.{order.totalItem.toLocaleString("id-ID")} IDR
-              </Text>
-            </View>
-            <View className="flex-row">
-              <Text className="w-32 font-semibold text-ink text-sm">{t("order.shipping")}</Text>
-              <Text className="flex-1 text-ink text-sm">
-                Rp.{order.shippingCost.toLocaleString("id-ID")} IDR
-              </Text>
-            </View>
-            <View className="flex-row">
-              <Text className="w-32 font-semibold text-ink text-sm">{t("order.discount")}</Text>
-              <Text className="flex-1 text-ink">-</Text>
-            </View>
-
-            <View className="flex-row mt-2">
-              <Text className="w-32 font-bold text-ink">{t("order.grand")}</Text>
-              <Text className="flex-1 font-bold text-ink">
-                Rp.{order.totalItem.toLocaleString("id-ID")} IDR
-              </Text>
-            </View>
-          </View>
-
-          {/* Pay Button */}
-          <TouchableOpacity className="bg-ink mx-4 mb-8 py-3 shadow">
-            <Text className="text-white text-center font-semibold text-base">{t("order.pay")}</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+    <Screen title={t("order.detailTitle")}>
+      <Text className="font-serif text-3xl text-ink">{t(`order.status.${order.status}`)}</Text>
+      <Card>
+        <Rows rows={[[t("order.invoice"), order.invoice], [t("order.date"), formatDate(order.createdAt, locale)]]} />
+      </Card>
+      <Card className="gap-3">
+        {items.map((item) => (
+          <LineItem key={`${item.productId}-${item.size}`} item={item} />
+        ))}
+      </Card>
+      <Card>
+        <Rows
+          rows={[
+            [t("order.courier"), order.courier],
+            [t("order.tracking"), order.trackingNumber ?? "—"],
+            [t("order.address"), order.recipient.address],
+            [t("order.phone"), order.recipient.phone],
+          ]}
+        />
+      </Card>
+      <Card>
+        <Rows
+          rows={[
+            [t("order.items"), formatRupiah(subtotal)],
+            [t("order.shipping"), formatRupiah(order.shippingCost)],
+            [t("order.discount"), formatRupiah(order.discount)],
+            [t("order.grand"), formatRupiah(subtotal + order.shippingCost - order.discount)],
+          ]}
+        />
+      </Card>
+      {order.status === "awaitingPayment" && (
+        <>
+          <Button label={t("order.pay")} disabled />
+          <Text className="text-center text-xs text-muted">{t("order.payDemo")}</Text>
+        </>
+      )}
+    </Screen>
   );
 }

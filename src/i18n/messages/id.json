@@ -7,34 +7,70 @@
     "wishlist": "Favorit",
     "cart": "Keranjang",
     "account": "Akun",
-    "language": "Ganti bahasa"
+    "language": "Ganti bahasa",
+    "shop": "Belanja"
   },
   "home": {
-    "bestSeller": "Terlaris",
-    "newArrivals": "Baru datang",
+    "heroTitle": "Seragam sehari-hari.",
+    "shopNow": "Belanja sekarang",
+    "viewAll": "Lihat semua",
     "manifesto": "Inovasi teknis dan siluet elegan kami dibuat untuk mengubah cara Anda bergerak menjelajahi dunia.",
-    "worldwide": "Koleksi mendunia telah hadir",
     "offer": "Penawaran eksklusif",
     "earlyAccess": "Akses Awal",
     "offerText": "Gabung gratis hari ini untuk akses awal ke rilisan baru, keuntungan khusus anggota, dan banyak lagi.",
     "join": "Gabung sekarang",
-    "menswear": "PRIA",
-    "womenswear": "WANITA",
-    "menswearText": "Tingkatkan percaya diri dengan koleksi pria premium yang memadukan maskulinitas dan gaya modern.",
-    "womenswearText": "Tingkatkan percaya diri dengan koleksi wanita elegan yang memadukan keanggunan dan tren masa kini.",
-    "collectionsTitle": "Koleksi",
-    "collectionsText": "Jelajahi gaya dengan sentuhan elegan. Temukan koleksi eksklusif kami hari ini.",
-    "explore": "Jelajahi",
-    "heroTitle": "Di mana cahaya bertemu gaya",
-    "shopNow": "Belanja sekarang",
-    "viewAll": "Lihat semua"
+    "previous": "Model sebelumnya",
+    "next": "Model berikutnya",
+    "viewProduct": "Lihat produk",
+    "drag": "Geser",
+    "heroEyebrow": "Koleksi / SS27",
+    "heroText": "Basic berbahan tebal dan luaran santai, untuk hari yang hangat dan malam yang panjang.",
+    "hint": "Geser untuk menjelajah",
+    "scrollDown": "Gulir ke bawah",
+    "shopTitle": "Pilihan kami",
+    "sample": "Nama dan harga produk masih contoh.",
+    "all": "Semua",
+    "filter": "Saring produk",
+    "journalTitle": "Pagi santai, garis tegas.",
+    "journalLabel": "Jurnal 04 — Edisi linen",
+    "journalText": "Kemeja luar yang sejuk dan celana longgar, untuk akhir pekan panjang di kota.",
+    "journalCta": "Lihat edisinya",
+    "menswear": "Pria",
+    "womenswear": "Wanita",
+    "collections": "Koleksi",
+    "lookbook": "Lookbook",
+    "lookbookText": "Empat cerita dari Jawa: malam neon, taman batu, lantai hutan, dan rumah yang tenang.",
+    "madeIn": "Dibuat di Indonesia",
+    "quote": "Dirancang perlahan. Dipakai di mana saja.",
+    "storesTitle": "Kunjungi toko kami",
+    "ticker": {
+      "0": "Gratis ongkir di atas Rp 600.000",
+      "1": "Rilis baru tiap Jumat",
+      "2": "Dijahit di Indonesia",
+      "3": "Retur 14 hari",
+      "4": "Katun tebal yang awet"
+    }
   },
   "catalog": {
     "title": "Semua Produk",
     "filter": "Filter",
     "featured": "Unggulan",
     "showing": "Menampilkan {shown} dari {total} produk",
-    "discountOff": "Diskon {percent}%"
+    "discountOff": "Diskon {percent}%",
+    "all": "Semua",
+    "category": "Kategori",
+    "sortBy": "Urutkan",
+    "empty": "Tidak ada produk yang cocok.",
+    "sort": {
+      "featured": "Unggulan",
+      "nameAsc": "Nama A–Z",
+      "nameDesc": "Nama Z–A",
+      "priceAsc": "Harga terendah",
+      "priceDesc": "Harga tertinggi",
+      "oldest": "Terlama",
+      "newest": "Terbaru"
+    },
+    "inStockOnly": "Hanya yang tersedia"
   },
   "product": {
     "color": "Warna",
@@ -48,17 +84,29 @@
     "delivery": "Pengiriman & retur",
     "related": "Anda mungkin juga suka",
     "addToWishlist": "Tambah ke favorit",
-    "freeDelivery": "Gratis ongkir untuk belanja di atas Rp.10.000.000",
+    "freeDelivery": "Gratis ongkir untuk belanja di atas Rp 600.000",
     "styleWith": "Padukan dengan",
     "weight": "{weight} gram",
     "sizeChartText": "Panduan ukuran belum tersedia. Hubungi kami untuk bantuan.",
-    "deliveryText": "Pesanan dikirim dalam 5–7 hari kerja. Penukaran atau retur dapat diajukan dalam 14 hari; barang diskon tidak dapat diretur."
+    "deliveryText": "Pesanan dikirim dalam 5–7 hari kerja. Penukaran atau retur dapat diajukan dalam 14 hari; barang diskon tidak dapat diretur.",
+    "added": "Ditambahkan ke keranjang.",
+    "freeShipping": "Gratis ongkir untuk belanja di atas {amount}",
+    "whatsapp": "Chat via WhatsApp",
+    "alteration": "Penyesuaian panjang lengan tersedia tanpa biaya tambahan.",
+    "quickView": "Lihat cepat",
+    "onModel": "Dipakai model",
+    "fullDetail": "Detail lengkap"
   },
   "wishlist": {
     "title": "Favorit",
     "available": "Tersedia",
     "outOfStock": "Stok habis",
-    "removeShort": "Hapus"
+    "removeShort": "Hapus",
+    "add": "Tambah ke favorit",
+    "remove": "Hapus dari favorit",
+    "empty": "Belum ada produk favorit.",
+    "browse": "Lihat produk",
+    "view": "Lihat produk"
   },
   "cart": {
     "title": "Keranjang Belanja",
@@ -67,7 +115,15 @@
     "checkout": "Checkout",
     "couponTitle": "Kode kupon",
     "couponText": "Jika punya kode kupon, masukkan di bawah ini",
-    "couponPlaceholder": "Masukkan kode kupon"
+    "couponPlaceholder": "Masukkan kode kupon",
+    "empty": "Keranjang Anda masih kosong.",
+    "browse": "Mulai belanja",
+    "removeItem": "Hapus {name}",
+    "decrease": "Kurangi jumlah",
+    "increase": "Tambah jumlah",
+    "added": "Masuk keranjang",
+    "close": "Tutup",
+    "viewCart": "Lihat keranjang"
   },
   "voucher": {
     "useBy": "Berlaku sampai {date}",
@@ -76,7 +132,11 @@
     "title": "Kartu hadiah & voucher",
     "detail": "Detail",
     "freeDelivery": "Gratis ongkir untuk pembelian pertama Anda!",
-    "deliveryVoucher": "VOUCHER DISKON ONGKIR"
+    "deliveryVoucher": "VOUCHER DISKON ONGKIR",
+    "code": "Kode voucher",
+    "placeholder": "Masukkan kode",
+    "apply": "Pakai",
+    "unavailable": "Versi demo: voucher belum bisa divalidasi."
   },
   "checkout": {
     "title": "Checkout",
@@ -95,7 +155,23 @@
     "helpTitle": "Bantuan dan layanan",
     "freeReturns": "Pengiriman standar gratis + retur 30 hari",
     "assist": "Butuh bantuan",
-    "secure": "Pembayaran 100% aman"
+    "secure": "Pembayaran 100% aman",
+    "empty": "Belum ada barang untuk dibayar.",
+    "browse": "Lihat produk",
+    "contact": "Kontak",
+    "email": "Email",
+    "delivery": "Pengiriman",
+    "summary": "Ringkasan pesanan",
+    "shippingPending": "Belum dihitung",
+    "demo": "Versi demo: pesanan tidak dikirim dan tidak ada pembayaran.",
+    "help": {
+      "shippingTitle": "Pengiriman standar & retur",
+      "shipping": "Pesanan dikirim dalam 5–7 hari kerja. Retur dapat diajukan dalam 14 hari sesuai syarat.",
+      "assistTitle": "Butuh bantuan",
+      "assist": "Hubungi support@lumora.co.id.",
+      "secureTitle": "Pembayaran aman",
+      "secure": "Pembayaran akan diproses oleh penyedia pembayaran tepercaya."
+    }
   },
   "order": {
     "title": "Pesanan Saya",
@@ -119,7 +195,9 @@
       "packed": "Dikemas",
       "shipping": "Dikirim",
       "completed": "Selesai"
-    }
+    },
+    "empty": "Tidak ada pesanan dengan status ini.",
+    "payDemo": "Pembayaran belum tersedia di versi demo."
   },
   "account": {
     "profile": "Akun",
@@ -131,7 +209,10 @@
     "update": "Simpan",
     "detailProfile": "Detail profil",
     "help": "Butuh bantuan?",
-    "defaultAddress": "Ini akan menjadi alamat pengiriman utama Anda"
+    "defaultAddress": "Ini akan menjadi alamat pengiriman utama Anda",
+    "greeting": "Halo, Pengguna",
+    "subtitle": "Kelola pengaturan akun dan informasi pribadi Anda.",
+    "menu": "Menu akun"
   },
   "form": {
     "firstName": "Nama depan",
@@ -149,7 +230,12 @@
     "postalCode": "Kode pos",
     "day": "Tanggal",
     "month": "Bulan",
-    "year": "Tahun"
+    "year": "Tahun",
+    "passwordHint": "Minimal 8 karakter",
+    "country": "Negara",
+    "select": "Pilih",
+    "demo": "Versi demo: data tidak dikirim atau disimpan.",
+    "mismatch": "Kata sandi tidak sama."
   },
   "auth": {
     "signIn": "Masuk",
@@ -165,18 +251,19 @@
     "signInText": "Masukkan email dan kata sandi untuk masuk",
     "clickHere": "Klik di sini",
     "or": "Atau",
-    "newUserText": "Belum bergabung dengan Lumora? Daftar di sini.\nIsi data Anda dan nikmati belanja yang elegan bersama Lumora.",
+    "newUserText": "Belum bergabung? Daftar dan nikmati belanja yang elegan bersama Lumora.",
     "welcome": "Kami senang ada wajah baru :)",
     "agree": "Saya telah membaca dan memahami",
     "privacy": "Kebijakan Privasi dan Cookie",
     "emailPlaceholder": "Masukkan email Anda",
     "otpTitle": "Masukkan kode verifikasi (OTP)",
-    "otpSent": "Kode verifikasi (OTP) telah dikirim lewat email ke",
+    "otpSent": "Kode verifikasi (OTP) telah dikirim ke email Anda.",
     "otpNotReceived": "Belum menerima kode?",
     "resend": "Kirim ulang",
     "resendIn": "dalam {time}",
     "wrongEmail": "Email salah? Ubah",
-    "here": "di sini"
+    "here": "di sini",
+    "haveAccount": "Sudah punya akun? Masuk"
   },
   "notFound": {
     "title": "Halaman tidak ditemukan",
@@ -185,15 +272,14 @@
   },
   "search": {
     "placeholder": "Cari nama, warna, atau kode",
-    "popular": "Pencarian populer"
-  },
-  "collection": {
-    "all": "Semua",
-    "summer": "Musim Panas",
-    "spring": "Musim Semi",
-    "tshirt": "Kaos",
-    "dress": "Gaun",
-    "accessories": "Aksesori"
+    "popular": "Populer",
+    "open": "Cari produk",
+    "close": "Batal",
+    "clear": "Hapus teks",
+    "quick": "Pencarian cepat",
+    "suggested": "Rekomendasi",
+    "results": "Hasil ({count})",
+    "none": "Tidak ada hasil untuk “{query}”."
   },
   "notification": {
     "title": "Notifikasi",
@@ -208,7 +294,7 @@
     },
     "voucher": {
       "title": "Anda mendapat voucher baru",
-      "message": "Selamat! Anda mendapat voucher 20% untuk pembelian berikutnya."
+      "message": "Selamat! Anda mendapat voucher 25% untuk pembelian berikutnya."
     },
     "cart": {
       "title": "Masih ada barang di keranjang",

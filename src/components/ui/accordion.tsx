@@ -20,7 +20,7 @@ export function Accordion({ items }: { items: { title: string; content: string }
               accessibilityState={{ expanded: open }}
             >
               <Text className="text-sm font-semibold text-ink">{item.title}</Text>
-              <Chevron size={20} color="#1c1a17" strokeWidth={1.25} />
+              <Chevron size={20} color="#141414" strokeWidth={1.25} />
             </TouchableOpacity>
             {open && <Text className="pb-4 text-sm leading-6 text-muted">{item.content}</Text>}
           </View>

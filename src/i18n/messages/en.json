@@ -7,34 +7,70 @@
     "wishlist": "Wishlist",
     "cart": "Cart",
     "account": "Account",
-    "language": "Change language"
+    "language": "Change language",
+    "shop": "Shop"
   },
   "home": {
-    "bestSeller": "Best sellers",
-    "newArrivals": "New arrivals",
+    "heroTitle": "Everyday uniform.",
+    "shopNow": "Shop now",
+    "viewAll": "View all",
     "manifesto": "Our technical innovation and elevated silhouettes were made to redefine how you move through the world.",
-    "worldwide": "The worldwide collection is live",
     "offer": "Our exclusive offer",
     "earlyAccess": "Early Access",
     "offerText": "Join today for free and get early access to drops, members-only benefits and much more.",
     "join": "Join now",
-    "menswear": "MENSWEAR",
-    "womenswear": "WOMENSWEAR",
-    "menswearText": "Elevate your confidence with our premium menswear collection that blends masculinity with modern style.",
-    "womenswearText": "Elevate your confidence with our elegant womenswear collection that combines grace with contemporary trends.",
-    "collectionsTitle": "Collections",
-    "collectionsText": "Explore style with a touch of elegance. Discover our exclusive collection today.",
-    "explore": "Explore now",
-    "heroTitle": "Where light meets style",
-    "shopNow": "Shop now",
-    "viewAll": "View all"
+    "previous": "Previous model",
+    "next": "Next model",
+    "viewProduct": "View product",
+    "drag": "Drag",
+    "heroEyebrow": "Collection / SS27",
+    "heroText": "Heavyweight basics and easy outer layers, cut for warm days and long nights.",
+    "hint": "Drag to explore",
+    "scrollDown": "Scroll to discover",
+    "shopTitle": "Shop the pieces",
+    "sample": "Sample product names and prices.",
+    "all": "All",
+    "filter": "Filter products",
+    "journalTitle": "Slow mornings, sharp lines.",
+    "journalLabel": "Journal 04 — The linen edit",
+    "journalText": "Breathable overshirts and relaxed trousers, made for long weekends in the city.",
+    "journalCta": "Read the edit",
+    "menswear": "Menswear",
+    "womenswear": "Womenswear",
+    "collections": "The collections",
+    "lookbook": "Lookbook",
+    "lookbookText": "Four stories shot across Java: neon nights, rock gardens, forest floors and quiet houses.",
+    "madeIn": "Made in Indonesia",
+    "quote": "Designed slowly. Worn everywhere.",
+    "storesTitle": "Visit the stores",
+    "ticker": {
+      "0": "Free shipping over Rp 600.000",
+      "1": "New drop every Friday",
+      "2": "Cut and sewn in Indonesia",
+      "3": "14-day returns",
+      "4": "Heavyweight cotton, built to last"
+    }
   },
   "catalog": {
     "title": "All Products",
     "filter": "Filter",
     "featured": "Featured",
     "showing": "Showing {shown} of {total} products",
-    "discountOff": "{percent}% OFF"
+    "discountOff": "{percent}% OFF",
+    "all": "All",
+    "category": "Category",
+    "sortBy": "Sort by",
+    "empty": "No matching products.",
+    "sort": {
+      "featured": "Featured",
+      "nameAsc": "Name, A–Z",
+      "nameDesc": "Name, Z–A",
+      "priceAsc": "Price, low to high",
+      "priceDesc": "Price, high to low",
+      "oldest": "Date, old to new",
+      "newest": "Date, new to old"
+    },
+    "inStockOnly": "In stock only"
   },
   "product": {
     "color": "Color",
@@ -48,17 +84,29 @@
     "delivery": "Delivery & returns",
     "related": "You might also like",
     "addToWishlist": "Add to wishlist",
-    "freeDelivery": "Free delivery and shipping over Rp.10.000.000",
+    "freeDelivery": "Free shipping on orders over Rp 600.000",
     "styleWith": "Style it with",
     "weight": "{weight} grams",
     "sizeChartText": "The size chart is not available yet. Contact us for help.",
-    "deliveryText": "Orders ship within 5–7 business days. Exchanges or returns can be requested within 14 days; sale items are not eligible."
+    "deliveryText": "Orders ship within 5–7 business days. Exchanges or returns can be requested within 14 days; sale items are not eligible.",
+    "added": "Added to cart.",
+    "freeShipping": "Free delivery on orders over {amount}",
+    "whatsapp": "Chat on WhatsApp",
+    "alteration": "Sleeve and length adjustments are available at no extra cost.",
+    "quickView": "Quick view",
+    "onModel": "On model",
+    "fullDetail": "Full details"
   },
   "wishlist": {
     "title": "Wishlist",
     "available": "Available",
     "outOfStock": "Out of stock",
-    "removeShort": "Remove"
+    "removeShort": "Remove",
+    "add": "Add to wishlist",
+    "remove": "Remove from wishlist",
+    "empty": "Your wishlist is empty.",
+    "browse": "Browse products",
+    "view": "View product"
   },
   "cart": {
     "title": "Shopping Cart",
@@ -67,7 +115,15 @@
     "checkout": "Checkout",
     "couponTitle": "Coupon code",
     "couponText": "If you have a coupon code, enter it below",
-    "couponPlaceholder": "Enter your coupon code"
+    "couponPlaceholder": "Enter your coupon code",
+    "empty": "Your cart is empty.",
+    "browse": "Start shopping",
+    "removeItem": "Remove {name}",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "added": "Added to cart",
+    "close": "Close",
+    "viewCart": "View cart"
   },
   "voucher": {
     "useBy": "Use by {date}",
@@ -76,7 +132,11 @@
     "title": "Gift cards & vouchers",
     "detail": "Detail",
     "freeDelivery": "Enjoy free delivery on your first purchase!",
-    "deliveryVoucher": "DELIVERY DISCOUNT VOUCHER"
+    "deliveryVoucher": "DELIVERY DISCOUNT VOUCHER",
+    "code": "Voucher code",
+    "placeholder": "Enter code",
+    "apply": "Apply",
+    "unavailable": "Demo: vouchers cannot be validated yet."
   },
   "checkout": {
     "title": "Checkout",
@@ -95,7 +155,23 @@
     "helpTitle": "Help and services",
     "freeReturns": "Free standard shipping + 30 days returns",
     "assist": "Need assistance",
-    "secure": "100% secure payment"
+    "secure": "100% secure payment",
+    "empty": "There is nothing to check out.",
+    "browse": "Browse products",
+    "contact": "Contact",
+    "email": "Email",
+    "delivery": "Delivery",
+    "summary": "Order summary",
+    "shippingPending": "Not calculated",
+    "demo": "Demo: no order was sent and no payment was taken.",
+    "help": {
+      "shippingTitle": "Standard shipping & returns",
+      "shipping": "Orders ship within 5–7 business days. Returns can be requested within 14 days, subject to terms.",
+      "assistTitle": "Need assistance",
+      "assist": "Contact support@lumora.co.id.",
+      "secureTitle": "Secure payment",
+      "secure": "Payments will be handled by a trusted payment provider."
+    }
   },
   "order": {
     "title": "My Orders",
@@ -119,7 +195,9 @@
       "packed": "Packed",
       "shipping": "In delivery",
       "completed": "Completed"
-    }
+    },
+    "empty": "No orders with this status.",
+    "payDemo": "Payment is not available in this demo."
   },
   "account": {
     "profile": "Account",
@@ -131,7 +209,10 @@
     "update": "Save changes",
     "detailProfile": "Profile details",
     "help": "Need help?",
-    "defaultAddress": "This will be your default shipping address"
+    "defaultAddress": "This will be your default shipping address",
+    "greeting": "Hi, User",
+    "subtitle": "Manage your account settings and personal information.",
+    "menu": "Account menu"
   },
   "form": {
     "firstName": "First name",
@@ -149,7 +230,12 @@
     "postalCode": "Postal code",
     "day": "Day",
     "month": "Month",
-    "year": "Year"
+    "year": "Year",
+    "passwordHint": "At least 8 characters",
+    "country": "Country/Region",
+    "select": "Select",
+    "demo": "Demo: nothing was sent or saved.",
+    "mismatch": "Passwords do not match."
   },
   "auth": {
     "signIn": "Sign in",
@@ -165,18 +251,19 @@
     "signInText": "Enter your email and password to sign in",
     "clickHere": "Click here",
     "or": "Or",
-    "newUserText": "Not yet part of Lumora? Register here to join us.\nFill in your details and enjoy an elegant, seamless shopping experience with Lumora.",
+    "newUserText": "Not part of Lumora yet? Register and enjoy an elegant, seamless shopping experience.",
     "welcome": "We love new faces :)",
     "agree": "I have read and understand the",
     "privacy": "Privacy and Cookies Policy",
     "emailPlaceholder": "Input your email",
     "otpTitle": "Input your verification code (OTP)",
-    "otpSent": "Your verification code (OTP) has been sent via email to",
+    "otpSent": "Your verification code (OTP) has been sent to your email.",
     "otpNotReceived": "Haven't received the code?",
     "resend": "Resend",
     "resendIn": "in {time}",
     "wrongEmail": "Wrong email? Change it",
-    "here": "here"
+    "here": "here",
+    "haveAccount": "Already have an account? Sign in"
   },
   "notFound": {
     "title": "Page not found",
@@ -185,15 +272,14 @@
   },
   "search": {
     "placeholder": "Search name, colour or code",
-    "popular": "Popular searches"
-  },
-  "collection": {
-    "all": "All",
-    "summer": "Summer",
-    "spring": "Spring",
-    "tshirt": "T-Shirt",
-    "dress": "Dress",
-    "accessories": "Accessories"
+    "popular": "Popular",
+    "open": "Search products",
+    "close": "Cancel",
+    "clear": "Clear text",
+    "quick": "Quick links",
+    "suggested": "Suggested for you",
+    "results": "Results ({count})",
+    "none": "No results for “{query}”."
   },
   "notification": {
     "title": "Notifications",
@@ -208,7 +294,7 @@
     },
     "voucher": {
       "title": "You received a new voucher",
-      "message": "Congrats! You’ve earned a 20% voucher for your next purchase."
+      "message": "Congrats! You’ve earned a 25% voucher for your next purchase."
     },
     "cart": {
       "title": "Items still in cart",

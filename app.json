@@ -13,7 +13,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/BrandLumora-Black.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#f4f2ee"
       }
     },
     "web": {
@@ -30,10 +30,11 @@
         {
           "image": "./assets/images/BrandLumora-Black.png",
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff",
+          "backgroundColor": "#f4f2ee",
           "imageWidth": 200
         }
       ]
-    ]
+    ],
+    "backgroundColor": "#f4f2ee"
   }
 }

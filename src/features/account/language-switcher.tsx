@@ -6,13 +6,13 @@ export function LanguageSwitcher() {
   const { locale, setLocale, t } = useI18n();
 
   return (
-    <View className="flex-row border border-line" accessibilityLabel={t("nav.language")}>
+    <View className="flex-row overflow-hidden rounded-full border border-line" accessibilityLabel={t("nav.language")}>
       {LOCALES.map((option) => {
         const active = option === locale;
         return (
           <TouchableOpacity
             key={option}
-            className={`px-2 py-1 ${active ? "bg-ink" : "bg-surface"}`}
+            className={`px-2 py-1 ${active ? "rounded-full bg-ink" : ""}`}
             onPress={() => setLocale(option)}
             accessibilityRole="button"
             accessibilityState={{ selected: active }}

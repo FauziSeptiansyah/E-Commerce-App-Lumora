@@ -1,9 +1,9 @@
-import { Photo } from "@/components/ui/photo";
-import React, { useRef, useState } from "react";
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { banner } from "@/data";
 import { router } from "expo-router";
+import React, { useRef, useState } from "react";
+import { Text, TextInput, View } from "react-native";
+
+import { Button } from "@/components/ui/button";
+import { AuthScreen } from "@/features/auth/auth-screen";
 import { useI18n } from "@/i18n";
 
 export default function VerificationCodeScreen() {
@@ -24,68 +24,26 @@ export default function VerificationCodeScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-canvas">
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        stickyHeaderIndices={[0]}
-      >
-        {/* Banner */}
-        <View className="relative">
-          <Photo
-            source={banner[0].image}
-            className="w-full h-48"
-            resizeMode="cover"
+    <AuthScreen title={t("auth.otpTitle")} text={t("auth.otpSent")}>
+      <View className="flex-row justify-between">
+        {otp.map((digit, index) => (
+          <TextInput
+            key={index}
+            ref={(el) => {
+              inputsRef.current[index] = el;
+            }}
+            value={digit}
+            onChangeText={(text) => handleChange(text, index)}
+            keyboardType="number-pad"
+            maxLength={1}
+            className="h-14 w-12 rounded-xl border border-line bg-surface text-center text-xl text-ink"
           />
-          {/* Profile circle */}
-          <View className="absolute -bottom-10 left-1/2 -ml-10 w-20 h-20 rounded-full border border-ink bg-surface items-center justify-center">
-            <Text className="text-xs font-semibold">LUMORA</Text>
-          </View>
-        </View>
-
-        {/* Content */}
-        <View className="px-6 mt-12 items-center">
-          <Text className="text-lg font-semibold mb-2">{t("auth.otpTitle")}</Text>
-          <Text className="text-center text-muted mb-8">
-            {t("auth.otpSent")}{" "}
-            <Text className="font-medium">name@gmail.com</Text>
-          </Text>
-
-          {/* OTP Inputs */}
-          <View className="flex-row justify-between mb-6 w-full">
-            {otp.map((digit, index) => (
-              <TextInput
-                key={index}
-                ref={(el) => {
-                  inputsRef.current[index] = el;
-                }}
-                value={digit}
-                onChangeText={(text) => handleChange(text, index)}
-                keyboardType="numeric"
-                maxLength={1}
-                className="border-b border-line w-10 text-center text-lg"
-              />
-            ))}
-          </View>
-
-          {/* Resend Section */}
-          <Text className="text-muted mb-4">
-            {t("auth.otpNotReceived")}{" "}
-            <Text className="font-medium">{t("auth.resend")}</Text> {t("auth.resendIn", { time: "00:60" })}
-          </Text>
-
-          <Text className="text-muted mb-8">
-            {t("auth.wrongEmail")} <Text className="font-medium">{t("auth.here")}</Text>
-          </Text>
-
-          {/* Continue Button */}
-          <TouchableOpacity
-            className="bg-ink py-3 w-full items-center"
-            onPress={() => router.push("../not-found")}
-          >
-            <Text className="text-white text-base">{t("auth.continue")}</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+        ))}
+      </View>
+      <Text className="text-center text-sm text-muted">
+        {t("auth.otpNotReceived")} <Text className="font-semibold text-ink">{t("auth.resend")}</Text>
+      </Text>
+      <Button label={t("auth.continue")} disabled={otp.some((digit) => !digit)} onPress={() => router.replace("/account")} />
+    </AuthScreen>
   );
 }
