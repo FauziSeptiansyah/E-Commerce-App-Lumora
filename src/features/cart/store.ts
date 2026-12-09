@@ -5,7 +5,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { product } from "@/data";
 import { finalPrice } from "@/lib/pricing";
 
-export type CartLine = { productId: number; size: string; quantity: number };
+export type CartLine = { productId: number; size: string; quantity: number; /** Harga satuan saat transaksi (pesanan). Kosong untuk keranjang. */ unitPrice?: number };
 
 type CartState = {
   lines: CartLine[];
@@ -45,7 +45,7 @@ export const useCart = create<CartState>()(
 export function priceLines(lines: CartLine[]) {
   const items = lines.flatMap((line) => {
     const found = product.find((p) => p.id === line.productId);
-    return found ? [{ ...line, product: found, total: finalPrice(found) * line.quantity }] : [];
+    return found ? [{ ...line, product: found, total: (line.unitPrice ?? finalPrice(found)) * line.quantity }] : [];
   });
   return { items, subtotal: items.reduce((sum, item) => sum + item.total, 0) };
 }
