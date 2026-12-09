@@ -194,7 +194,11 @@
       "awaitingPayment": "Awaiting payment",
       "packed": "Packed",
       "shipping": "In delivery",
-      "completed": "Completed"
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "returnRequested": "Return requested",
+      "refunded": "Refunded",
+      "closed": "Cancelled & returns"
     },
     "empty": "No orders with this status.",
     "payDemo": "Payment is not available in this demo."

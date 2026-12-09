@@ -11,12 +11,14 @@ import { priceLines } from "@/features/cart/store";
 import { useI18n } from "@/i18n";
 import { formatDate, formatRupiah } from "@/lib/format";
 
-const statuses: OrderStatus[] = ["awaitingPayment", "packed", "shipping", "completed"];
+type Tab = OrderStatus | "closed";
+const statuses: Tab[] = ["awaitingPayment", "packed", "shipping", "completed", "closed"];
+const CLOSED: OrderStatus[] = ["cancelled", "returnRequested", "refunded"];
 
 export default function MyOrdersScreen() {
   const { t, locale } = useI18n();
-  const [active, setActive] = useState<OrderStatus>("awaitingPayment");
-  const visible = orders.filter((order) => order.status === active);
+  const [active, setActive] = useState<Tab>("awaitingPayment");
+  const visible = orders.filter((order) => (active === "closed" ? CLOSED.includes(order.status) : order.status === active));
 
   return (
     <Screen title={t("order.title")}>
