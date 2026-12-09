@@ -194,7 +194,11 @@
       "awaitingPayment": "Menunggu pembayaran",
       "packed": "Dikemas",
       "shipping": "Dikirim",
-      "completed": "Selesai"
+      "completed": "Selesai",
+      "cancelled": "Dibatalkan",
+      "returnRequested": "Retur diajukan",
+      "refunded": "Dana dikembalikan",
+      "closed": "Batal & retur"
     },
     "empty": "Tidak ada pesanan dengan status ini.",
     "payDemo": "Pembayaran belum tersedia di versi demo."
