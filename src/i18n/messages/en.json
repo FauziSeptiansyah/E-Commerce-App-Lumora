@@ -312,5 +312,29 @@
       "title": "New products & collections",
       "message": "Our latest collection has dropped. Explore now!"
     }
+  },
+  "session": {
+    "signInFirst": "Sign in to continue.",
+    "signIn": "Sign in",
+    "hello": "Hi, {name}",
+    "saved": "Changes saved.",
+    "addAddress": "Add address",
+    "label": "Address label",
+    "recipient": "Recipient name",
+    "makeDefault": "Make default address",
+    "delete": "Delete",
+    "noAddress": "No saved address yet.",
+    "shippingMethod": "Shipping service",
+    "paymentMethod": "Payment method",
+    "calculating": "Calculating…",
+    "placing": "Placing order…",
+    "voucherDiscount": "Voucher",
+    "memberDiscount": "Member discount",
+    "shippingDiscount": "Shipping discount",
+    "address": "Delivery address",
+    "badBirth": "Invalid date of birth.",
+    "working": "Working…",
+    "openPayment": "Open payment page",
+    "voucherApplied": "Code applied."
   }
 }

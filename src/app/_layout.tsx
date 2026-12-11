@@ -9,6 +9,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
+import { CatalogGate } from '@/components/layout/catalog-gate';
 import { SplashIntro } from '@/components/layout/splash-intro';
 import { I18nProvider } from '@/i18n';
 import "@/global.css";
@@ -29,6 +30,7 @@ export default function RootLayout() {
   return (
     <I18nProvider>
     <ThemeProvider value={theme}>
+      <CatalogGate>
       <Stack screenOptions={{ headerShown: false }}>
         {/* Tabs utama */}
         <Stack.Screen name="(tabs)" />
@@ -41,6 +43,7 @@ export default function RootLayout() {
         {/* Error page */}
         <Stack.Screen name="+not-found" options={{ headerShown: true, title: "Not Found" }} />
       </Stack>
+      </CatalogGate>
       <StatusBar style="dark" />
       <SplashIntro />
     </ThemeProvider>

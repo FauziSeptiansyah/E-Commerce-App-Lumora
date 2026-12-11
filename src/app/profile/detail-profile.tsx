@@ -1,24 +1,54 @@
+import { router } from "expo-router";
 import { useState } from "react";
 import { Text } from "react-native";
 
 import { Screen } from "@/components/layout/screen";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
-import { BirthDateFields, NameFields } from "@/features/account/profile-fields";
+import { BirthDateFields, birthFromIso, birthToIso, NameFields, type Birth } from "@/features/account/profile-fields";
+import { errorMessage, useSession } from "@/features/auth/session";
 import { useI18n } from "@/i18n";
 
 export default function DetailProfileScreen() {
   const { t } = useI18n();
-  const [saved, setSaved] = useState(false);
+  const { profile, updateProfile } = useSession();
+  const [name, setName] = useState({ first: profile?.firstName ?? "", last: profile?.lastName ?? "" });
+  const [phone, setPhone] = useState(profile?.phone ?? "");
+  const [birth, setBirth] = useState<Birth>(birthFromIso(profile?.birthDate));
+  const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  if (!profile) {
+    return (
+      <Screen title={t("account.detailProfile")}>
+        <EmptyState title={t("session.signInFirst")} action={t("session.signIn")} onPress={() => router.push("/auth/sign-in")} />
+      </Screen>
+    );
+  }
+
+  const save = async () => {
+    const birthDate = birthToIso(birth);
+    if (birthDate === undefined) return setMessage({ text: t("session.badBirth"), ok: false });
+    setBusy(true);
+    try {
+      await updateProfile({ firstName: name.first.trim(), lastName: name.last.trim(), phone: phone.trim(), birthDate });
+      setMessage({ text: t("session.saved"), ok: true });
+    } catch (e) {
+      setMessage({ text: errorMessage(e), ok: false });
+    }
+    setBusy(false);
+  };
 
   return (
     <Screen title={t("account.detailProfile")}>
-      <NameFields />
-      <Field label={t("form.email")} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
-      <Field label={t("form.phone")} keyboardType="phone-pad" autoComplete="tel" />
-      <BirthDateFields />
-      <Button className="mt-2" label={t("account.update")} onPress={() => setSaved(true)} />
-      {saved && <Text className="text-center text-xs text-muted">{t("form.demo")}</Text>}
+      <NameFields values={{ ...name, onChange: (key, value) => setName((n) => ({ ...n, [key]: value })) }} />
+      {/* Email tidak bisa diubah dari sini. */}
+      <Field label={t("form.email")} value={profile.email} editable={false} />
+      <Field label={t("form.phone")} keyboardType="phone-pad" autoComplete="tel" value={phone} onChangeText={setPhone} />
+      <BirthDateFields values={birth} onChange={(key, value) => setBirth((b) => ({ ...b, [key]: value }))} />
+      <Button className="mt-2" label={busy ? t("session.working") : t("account.update")} disabled={busy} onPress={save} />
+      {message && <Text className={`text-center text-xs ${message.ok ? "text-accent" : "text-danger"}`}>{message.text}</Text>}
     </Screen>
   );
 }

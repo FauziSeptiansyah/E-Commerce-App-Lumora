@@ -7,11 +7,13 @@ import { Screen } from "@/components/layout/screen";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { LanguageSwitcher } from "@/features/account/language-switcher";
+import { useSession } from "@/features/auth/session";
 import { useI18n } from "@/i18n";
 
 export default function AccountScreen() {
   const { t } = useI18n();
   const [helpOpen, setHelpOpen] = useState(false);
+  const { profile, token, signOut } = useSession();
 
   const links = [
     { label: t("account.detailProfile"), Icon: User, onPress: () => router.push("/profile/detail-profile") },
@@ -24,14 +26,16 @@ export default function AccountScreen() {
   return (
     <Screen tab title={t("account.profile")} right={<LanguageSwitcher />}>
       <View className="gap-1 py-2">
-        <Text className="font-serif text-4xl text-ink">{t("account.greeting")}</Text>
+        <Text className="font-serif text-4xl text-ink">{profile ? t("session.hello", { name: profile.firstName }) : t("account.greeting")}</Text>
         <Text className="text-sm text-muted">{t("account.subtitle")}</Text>
       </View>
 
-      <View className="flex-row gap-3">
-        <Button className="flex-1" label={t("auth.signIn")} onPress={() => router.push("/auth/sign-in")} />
-        <Button className="flex-1" label={t("auth.signUp")} variant="outline" onPress={() => router.push("/auth/sign-up")} />
-      </View>
+      {!token && (
+        <View className="flex-row gap-3">
+          <Button className="flex-1" label={t("auth.signIn")} onPress={() => router.push("/auth/sign-in")} />
+          <Button className="flex-1" label={t("auth.signUp")} variant="outline" onPress={() => router.push("/auth/sign-up")} />
+        </View>
+      )}
 
       <Card className="py-0">
         {links.map(({ label, Icon, onPress }, index) => (
@@ -44,10 +48,12 @@ export default function AccountScreen() {
         {helpOpen && <Text className="pb-4 text-sm text-muted">{t("checkout.help.assist")}</Text>}
       </Card>
 
-      <TouchableOpacity className="flex-row items-center justify-center gap-2 py-3" onPress={() => router.push("/auth/sign-in")}>
-        <LogOut size={16} color="#a8322d" />
-        <Text className="text-sm text-danger">{t("account.logout")}</Text>
-      </TouchableOpacity>
+      {token && (
+        <TouchableOpacity className="flex-row items-center justify-center gap-2 py-3" onPress={() => void signOut()}>
+          <LogOut size={16} color="#a8322d" />
+          <Text className="text-sm text-danger">{t("account.logout")}</Text>
+        </TouchableOpacity>
+      )}
     </Screen>
   );
 }

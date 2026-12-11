@@ -33,7 +33,8 @@
           "backgroundColor": "#f4f2ee",
           "imageWidth": 200
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "backgroundColor": "#f4f2ee"
   }

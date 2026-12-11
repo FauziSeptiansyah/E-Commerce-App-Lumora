@@ -35,3 +35,13 @@ npx tsc --noEmit
 npm run lint
 npx expo-doctor
 ```
+
+## Backend
+
+Data katalog, akun, dan pesanan datang dari backend `lumora-api` (`../lumora-api`), yang harus berjalan lebih dulu.
+
+```bash
+cp .env.example .env.local   # EXPO_PUBLIC_API_URL
+```
+
+Emulator Android memakai `http://10.0.2.2:8080`; HP asli memakai IP laptop. Token masuk disimpan di SecureStore perangkat. Sisa data contoh lokal hanya voucher.

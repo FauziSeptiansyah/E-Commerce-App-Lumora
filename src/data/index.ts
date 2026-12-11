@@ -1,103 +1,97 @@
-// Data contoh dari Data-Contract-Lumora (./contract). Bentuk lama tetap dipertahankan agar layar tidak berubah.
+// Katalog dan konten dari backend Lumora (lumora-api). Diisi sekali saat app dibuka lewat loadCatalog();
+// layar baru tampil setelah itu (lihat CatalogGate), jadi semua ekspor di bawah sudah terisi saat dibaca.
+import type { ImageSourcePropType } from "react-native";
 import type * as C from "./contract/types";
-import { contract, demoCustomer, images, type ImagePath } from "./contract";
+import { contract } from "./contract";
+import { apiGet, mediaIndex, toImage } from "./api";
 
-const img = (path: string | null) => images[(path ?? "") as ImagePath];
 const SIZE_ORDER = ["XS", "S", "M", "L", "XL"] as const;
 
-export const banners = Object.fromEntries(
-  contract.banners.filter((b) => b.isActive && b.channel !== "web").map((b) => [b.placement.replace("home_", ""), img(b.image)]),
-) as Record<"journal" | "menswear" | "womenswear" | "quote" | "join", number>;
-
-const categoryById = new Map(contract.categories.map((c) => [c.id, c]));
-function rootCategory(id: string): "men" | "women" {
-  let node = categoryById.get(id);
-  while (node?.parentId) node = categoryById.get(node.parentId);
-  return node?.slug === "women" ? "women" : "men";
-}
-
-// App memakai id angka: nomor urut produk tayang (1, 2, ...). Peta uuid → angka dipakai juga untuk pesanan dan hero.
-const active = contract.products.filter((p) => p.status === "active" && !p.deletedAt);
-const numericId = new Map(active.map((p, i) => [p.id, i + 1]));
-
-export const product = active.map((p) => {
-  const variants = contract.productVariants.filter((v) => v.productId === p.id);
-  const sizes = SIZE_ORDER.filter((s) => variants.some((v) => v.size === s));
-  return {
-    id: numericId.get(p.id)!,
-    name: p.name,
-    category: rootCategory(p.categoryId),
-    image: img(p.imagePrimary),
-    image2: img(p.imageHover ?? p.imagePrimary),
-    price: p.price,
-    discount: p.discountPercent,
-    stock: variants.reduce((sum, v) => sum + Math.max(0, v.stockOnHand - v.stockReserved), 0),
-    weight: p.weightGram,
-    color: p.color,
-    size: sizes[0] as string,
-    sizes: sizes as string[],
-    sku: p.sku,
-    description: p.description,
-  };
-});
-
-export type Product = (typeof product)[number];
-
-export const heroSlides = contract.heroSlides
-  .filter((s) => s.isActive && s.channel !== "web" && numericId.has(s.productId) && s.modelImage)
-  .sort((a, b) => a.sortOrder - b.sortOrder)
-  .map((s) => ({ productId: numericId.get(s.productId)!, model: img(s.modelImage), tint: s.tint }));
-
-const editorials = (type: C.EditorialType) =>
-  contract.editorials
-    .filter((e) => e.type === type && e.isActive)
-    .map((e, i) => ({ id: i + 1, title: e.title, image: img(e.image) }));
-
-// Di app, "collections" adalah lookbook (editorial bertipe lookbook di kontrak).
-export const collections = editorials("lookbook");
-export const campaigns = editorials("campaign");
-
-export const stores = contract.stores
-  .filter((s) => s.isActive)
-  .sort((a, b) => a.sortOrder - b.sortOrder)
-  .map((s, i) => ({ id: i + 1, name: s.name, address: s.address, image: img(s.image) }));
-
-export type OrderStatus = "awaitingPayment" | "packed" | "shipping" | "completed" | "cancelled" | "returnRequested" | "refunded";
-
-const STATUS: Record<C.OrderStatus, OrderStatus> = {
-  pending_payment: "awaitingPayment",
-  packed: "packed",
-  shipped: "shipping",
-  completed: "completed",
-  cancelled: "cancelled",
-  return_requested: "returnRequested",
-  refunded: "refunded",
+export type Product = {
+  id: number;
+  /** uuid di backend; dipakai untuk checkout nanti. */
+  uuid: string;
+  name: string;
+  category: "men" | "women";
+  image: ImageSourcePropType;
+  image2: ImageSourcePropType;
+  price: number;
+  discount: number;
+  stock: number;
+  weight: number;
+  color: string;
+  size: string;
+  sizes: string[];
+  sku: string;
+  description: { id: string; en: string };
+  /** Id varian per ukuran di backend, dipakai saat checkout. */
+  variants: { id: string; size: string }[];
 };
 
-const methodById = new Map(contract.shippingMethods.map((m) => [m.id, m]));
+type ApiProduct = C.Product & {
+  effectiveDiscountPercent: number;
+  variants: { id: string; size: string; sku: string; available: number }[];
+};
 
-// Pesanan milik pelanggan demo, terbaru dulu. Harga satuan = salinan saat transaksi.
-export const orders = contract.orders
-  .filter((o) => o.customerId === demoCustomer.id)
-  .sort((a, b) => b.placedAt.localeCompare(a.placedAt))
-  .map((o) => {
-    const shipment = contract.shipments.find((s) => s.orderId === o.id);
-    const method = shipment && methodById.get(shipment.methodId);
-    const a = o.shippingAddress;
+// Array dibiarkan sama dan diisi ulang di tempat, supaya impor lama tetap mengarah ke data terbaru.
+export const product: Product[] = [];
+export const heroSlides: { productId: number; model: ImageSourcePropType; tint: string }[] = [];
+export const collections: { id: number; title: string; image: ImageSourcePropType }[] = [];
+export const campaigns: { id: number; title: string; image: ImageSourcePropType }[] = [];
+export const stores: { id: number; name: string; address: string; image: ImageSourcePropType }[] = [];
+export const banners = {} as Record<"journal" | "menswear" | "womenswear" | "quote" | "join", ImageSourcePropType>;
+
+const replace = <T,>(target: T[], rows: T[]) => void target.splice(0, target.length, ...rows);
+
+export async function loadCatalog() {
+  const [products, categories, hero, editorials, storeRows, bannerRows, media] = await Promise.all([
+    apiGet<ApiProduct[]>("products?limit=200"),
+    apiGet<C.Category[]>("categories"),
+    apiGet<C.HeroSlide[]>("hero-slides?channel=app"),
+    apiGet<C.Editorial[]>("editorials"),
+    apiGet<C.Store[]>("stores"),
+    apiGet<C.Banner[]>("banners?channel=app"),
+    mediaIndex(),
+  ]);
+  const img = (path: string | null) => toImage(media, path);
+
+  const byId = new Map(categories.map((c) => [c.id, c]));
+  const rootOf = (id: string): "men" | "women" => {
+    let node = byId.get(id);
+    while (node?.parentId) node = byId.get(node.parentId);
+    return node?.slug === "women" ? "women" : "men";
+  };
+
+  // App memakai id angka: nomor urut produk (1, 2, ...). Peta uuid → angka juga dipakai untuk hero dan pesanan.
+  numericId.clear();
+  products.forEach((p, i) => numericId.set(p.id, i + 1));
+
+  replace(product, products.map((p) => {
+    const sizes = SIZE_ORDER.filter((s) => p.variants.some((v) => v.size === s));
     return {
-      invoice: o.orderNumber,
-      status: STATUS[o.status],
-      createdAt: o.placedAt,
-      lines: contract.orderItems
-        .filter((i) => i.orderId === o.id && numericId.has(i.productId))
-        .map((i) => ({ productId: numericId.get(i.productId)!, size: i.size as string, quantity: i.quantity, unitPrice: i.finalUnitPrice })),
-      shippingCost: o.shippingFee,
-      discount: o.voucherDiscount + o.memberDiscount + o.shippingDiscount,
-      courier: method ? `${method.courierName} ${method.serviceName.toUpperCase()}` : "",
-      trackingNumber: (shipment?.trackingNumber ?? null) as string | null,
-      recipient: { address: [a.street, a.city, a.province, a.postalCode].join(", "), phone: a.phone },
+      id: numericId.get(p.id)!, uuid: p.id, name: p.name, category: rootOf(p.categoryId),
+      image: img(p.imagePrimary), image2: img(p.imageHover ?? p.imagePrimary),
+      price: p.price, discount: p.effectiveDiscountPercent,
+      stock: p.variants.reduce((sum, v) => sum + Math.max(0, v.available), 0),
+      weight: p.weightGram, color: p.color, size: sizes[0] as string, sizes: sizes as string[], sku: p.sku, description: p.description, variants: p.variants.map((v) => ({ id: v.id, size: v.size })),
     };
-  });
+  }));
+  replace(heroSlides, hero.filter((s) => numericId.has(s.productId)).map((s) => ({ productId: numericId.get(s.productId)!, model: img(s.modelImage), tint: s.tint })));
+  const editorial = (type: C.EditorialType) => editorials.filter((e) => e.type === type).map((e, i) => ({ id: i + 1, title: e.title, image: img(e.image) }));
+  // Di app, "collections" adalah lookbook (editorial bertipe lookbook).
+  replace(collections, editorial("lookbook"));
+  replace(campaigns, editorial("campaign"));
+  replace(stores, storeRows.map((s, i) => ({ id: i + 1, name: s.name, address: s.address, image: img(s.image) })));
+  for (const b of bannerRows) banners[b.placement.replace("home_", "") as keyof typeof banners] = img(b.image);
+}
+
+const numericId = new Map<string, number>();
+
+// Pesanan dan voucher milik pelanggan: masih contoh lokal sampai login app tersambung ke API.
+export type OrderStatus = "awaitingPayment" | "packed" | "shipping" | "completed" | "cancelled" | "returnRequested" | "refunded";
+
+/** Id angka produk di app untuk uuid dari backend. */
+export const productIdOf = (uuid: string) => numericId.get(uuid);
 
 // App hanya menampilkan voucher persen yang masih berlaku.
 export const vouchers = contract.vouchers
