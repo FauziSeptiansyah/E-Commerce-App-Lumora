@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { useI18n } from "@/i18n";
 
-export function VoucherForm() {
+/** Kolom kode voucher. Tanpa `onApply` (di keranjang) hanya tampilan; kode diperiksa server saat checkout. */
+export function VoucherForm({ onApply, message }: { onApply?: (code: string) => void; message?: string }) {
   const { t } = useI18n();
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
@@ -24,9 +25,9 @@ export function VoucherForm() {
             setSent(false);
           }}
         />
-        <Button label={t("voucher.apply")} variant="outline" disabled={!code.trim()} onPress={() => setSent(true)} />
+        <Button label={t("voucher.apply")} variant="outline" disabled={!code.trim()} onPress={() => (onApply ? onApply(code.trim()) : setSent(true))} />
       </View>
-      {sent && <Text className="text-xs text-muted">{t("voucher.unavailable")}</Text>}
+      {(message ?? (sent ? t("voucher.unavailable") : "")) ? <Text className="text-xs text-muted">{message ?? t("voucher.unavailable")}</Text> : null}
     </View>
   );
 }

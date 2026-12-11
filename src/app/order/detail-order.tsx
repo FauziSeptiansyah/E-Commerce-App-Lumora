@@ -1,19 +1,33 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect } from "react";
+import { Linking } from "react-native";
 import { Text } from "react-native";
 
 import { Screen } from "@/components/layout/screen";
 import { Button } from "@/components/ui/button";
 import { Card, Rows } from "@/components/ui/card";
-import { orders } from "@/data";
 import { LineItem } from "@/features/cart/line-item";
 import { priceLines } from "@/features/cart/store";
+import { useSession } from "@/features/auth/session";
+import { useOrders } from "@/features/order/orders-store";
 import { useI18n } from "@/i18n";
 import { formatDate, formatRupiah } from "@/lib/format";
 
 export default function DetailOrderScreen() {
   const { t, locale } = useI18n();
   const { invoice } = useLocalSearchParams<{ invoice?: string }>();
+  const token = useSession((s) => s.token);
+  const { orders, load } = useOrders();
+  useEffect(() => { if (orders.length === 0) void load(); }, [orders.length, load, token]);
   const order = orders.find((item) => item.invoice === invoice) ?? orders[0];
+  if (!order) {
+    return (
+      <Screen title={t("order.detailTitle")}>
+        <Text className="text-sm text-muted">{token ? t("session.working") : t("session.signInFirst")}</Text>
+        {!token && <Button label={t("session.signIn")} onPress={() => router.push("/auth/sign-in")} />}
+      </Screen>
+    );
+  }
   const { items, subtotal } = priceLines(order.lines);
 
   return (
@@ -43,15 +57,19 @@ export default function DetailOrderScreen() {
             [t("order.items"), formatRupiah(subtotal)],
             [t("order.shipping"), formatRupiah(order.shippingCost)],
             [t("order.discount"), formatRupiah(order.discount)],
-            [t("order.grand"), formatRupiah(subtotal + order.shippingCost - order.discount)],
+            [t("order.grand"), formatRupiah(order.grandTotal)],
           ]}
         />
       </Card>
       {order.status === "awaitingPayment" && (
-        <>
-          <Button label={t("order.pay")} disabled />
-          <Text className="text-center text-xs text-muted">{t("order.payDemo")}</Text>
-        </>
+        order.paymentUrl ? (
+          <Button label={t("order.pay")} onPress={() => void Linking.openURL(order.paymentUrl!)} />
+        ) : (
+          <>
+            <Button label={t("order.pay")} disabled />
+            <Text className="text-center text-xs text-muted">{t("order.payDemo")}</Text>
+          </>
+        )
       )}
     </Screen>
   );

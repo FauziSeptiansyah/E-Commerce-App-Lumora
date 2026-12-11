@@ -1,12 +1,14 @@
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 
 import { Screen } from "@/components/layout/screen";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState } from "@/components/ui/card";
 import { Photo } from "@/components/ui/photo";
-import { orders, type OrderStatus } from "@/data";
+import type { OrderStatus } from "@/data";
+import { useSession } from "@/features/auth/session";
+import { useOrders } from "@/features/order/orders-store";
 import { priceLines } from "@/features/cart/store";
 import { useI18n } from "@/i18n";
 import { formatDate, formatRupiah } from "@/lib/format";
@@ -17,11 +19,24 @@ const CLOSED: OrderStatus[] = ["cancelled", "returnRequested", "refunded"];
 
 export default function MyOrdersScreen() {
   const { t, locale } = useI18n();
+  const token = useSession((s) => s.token);
+  const { orders, loading, error, load } = useOrders();
+  useEffect(() => { void load(); }, [load, token]);
   const [active, setActive] = useState<Tab>("awaitingPayment");
   const visible = orders.filter((order) => (active === "closed" ? CLOSED.includes(order.status) : order.status === active));
 
+  if (!token) {
+    return (
+      <Screen title={t("order.title")}>
+        <EmptyState title={t("session.signInFirst")} action={t("session.signIn")} onPress={() => router.push("/auth/sign-in")} />
+      </Screen>
+    );
+  }
+
   return (
     <Screen title={t("order.title")}>
+      {error ? <Text className="text-sm text-danger">{error}</Text> : null}
+      {loading && orders.length === 0 ? <Text className="text-sm text-muted">{t("session.working")}</Text> : null}
       <View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
           {statuses.map((status) => (
@@ -40,7 +55,7 @@ export default function MyOrdersScreen() {
       {visible.length === 0 && <EmptyState title={t("order.empty")} />}
 
       {visible.map((order) => {
-        const { items, subtotal } = priceLines(order.lines);
+        const { items } = priceLines(order.lines);
         return (
           <Card key={order.invoice} className="gap-3">
             <View>
@@ -52,7 +67,7 @@ export default function MyOrdersScreen() {
               <View className="flex-1">
                 <Text className="text-sm text-ink" numberOfLines={1}>{items[0].product.name}</Text>
                 <Text className="mt-1 text-sm font-semibold text-ink">
-                  {t("order.total")}: {formatRupiah(subtotal + order.shippingCost - order.discount)}
+                  {t("order.total")}: {formatRupiah(order.grandTotal)}
                 </Text>
               </View>
             </View>

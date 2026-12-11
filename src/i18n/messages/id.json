@@ -312,5 +312,29 @@
       "title": "Produk & koleksi baru",
       "message": "Koleksi terbaru kami sudah hadir, lihat sekarang!"
     }
+  },
+  "session": {
+    "signInFirst": "Masuk dulu untuk melanjutkan.",
+    "signIn": "Masuk",
+    "hello": "Halo, {name}",
+    "saved": "Perubahan disimpan.",
+    "addAddress": "Tambah alamat",
+    "label": "Label alamat",
+    "recipient": "Nama penerima",
+    "makeDefault": "Jadikan alamat utama",
+    "delete": "Hapus",
+    "noAddress": "Belum ada alamat tersimpan.",
+    "shippingMethod": "Layanan pengiriman",
+    "paymentMethod": "Metode pembayaran",
+    "calculating": "Menghitung…",
+    "placing": "Memproses…",
+    "voucherDiscount": "Voucher",
+    "memberDiscount": "Diskon member",
+    "shippingDiscount": "Potongan ongkir",
+    "address": "Alamat pengiriman",
+    "badBirth": "Tanggal lahir tidak valid.",
+    "working": "Memproses…",
+    "openPayment": "Buka halaman pembayaran",
+    "voucherApplied": "Kode dipakai."
   }
 }

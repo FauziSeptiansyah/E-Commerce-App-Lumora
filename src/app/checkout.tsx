@@ -1,24 +1,80 @@
 import { router } from "expo-router";
-import { useState } from "react";
-import { Text } from "react-native";
+import { useEffect, useState } from "react";
+import { Linking, Text } from "react-native";
 
 import { Screen } from "@/components/layout/screen";
 import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, Rows } from "@/components/ui/card";
+import { Choice } from "@/components/ui/choice";
 import { Field } from "@/components/ui/field";
-import { AddressFields } from "@/features/account/profile-fields";
+import { product } from "@/data";
+import { apiSend } from "@/data/api";
+import type * as C from "@/data/contract/types";
+import { useAddresses } from "@/features/account/addresses-store";
+import { errorMessage, useSession } from "@/features/auth/session";
 import { LineItem } from "@/features/cart/line-item";
 import { priceLines, useCart } from "@/features/cart/store";
 import { VoucherForm } from "@/features/order/voucher-form";
 import { useI18n } from "@/i18n";
 import { formatRupiah } from "@/lib/format";
 
+type Quote = { itemsSubtotal: number; voucherDiscount: number; memberDiscount: number; shippingFee: number; shippingDiscount: number; grandTotal: number };
+
 export default function CheckoutScreen() {
   const { t } = useI18n();
   const lines = useCart((state) => state.lines);
+  const token = useSession((s) => s.token);
+  const { addresses, load } = useAddresses();
   const { items, subtotal } = priceLines(lines);
-  const [submitted, setSubmitted] = useState(false);
+
+  const [shippingMethods, setShippingMethods] = useState<C.ShippingMethod[]>([]);
+  const [paymentMethods, setPaymentMethods] = useState<C.PaymentMethod[]>([]);
+  const [pickedAddress, setAddressId] = useState("");
+  const [shippingMethodId, setShippingMethodId] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("");
+  const [voucherCode, setVoucherCode] = useState("");
+  const [note, setNote] = useState("");
+  const [quote, setQuote] = useState<Quote | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  // Data pilihan: alamat, kurir, dan metode bayar dari backend.
+  useEffect(() => {
+    if (!token) return;
+    void Promise.all([load(), apiSend<C.ShippingMethod[]>("GET", "shipping-methods"), apiSend<C.PaymentMethod[]>("GET", "payment-methods")])
+      .then(([, shipping, payment]) => {
+        setShippingMethods(shipping);
+        setPaymentMethods(payment);
+        setShippingMethodId((current) => current || shipping[0]?.id || "");
+        setPaymentMethod((current) => current || payment[0]?.code || "");
+      })
+      .catch((e) => setError(errorMessage(e)));
+  }, [token, load]);
+
+  // Alamat pilihan; selama belum memilih, pakai alamat utama.
+  const addressId = pickedAddress || addresses.find((a) => a.isDefault)?.id || addresses[0]?.id || "";
+
+  /** Id varian di backend untuk (produk, ukuran) di keranjang. */
+  const toBody = () => ({
+    items: items.map((i) => {
+      const variant = product.find((p) => p.id === i.productId)?.variants.find((v) => v.size === i.size);
+      return { variantId: variant?.id ?? "", quantity: i.quantity };
+    }),
+    addressId, shippingMethodId, voucherCode: voucherCode.trim(), paymentMethod, customerNote: note.trim() || null,
+  });
+
+  const key = JSON.stringify([lines, addressId, shippingMethodId, voucherCode]);
+  useEffect(() => {
+    if (!token || !addressId || !shippingMethodId || lines.length === 0) return;
+    let current = true;
+    apiSend<Quote>("POST", "me/checkout/quote", { token, body: toBody() }).then(
+      (q) => current && (setQuote(q), setError("")),
+      (e) => current && (setQuote(null), setError(errorMessage(e))),
+    );
+    return () => { current = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, token]);
 
   if (items.length === 0) {
     return (
@@ -27,35 +83,74 @@ export default function CheckoutScreen() {
       </Screen>
     );
   }
+  if (!token) {
+    return (
+      <Screen title={t("checkout.title")}>
+        <EmptyState title={t("session.signInFirst")} action={t("session.signIn")} onPress={() => router.push("/auth/sign-in")} />
+      </Screen>
+    );
+  }
+
+  const placeOrder = async () => {
+    setBusy(true);
+    try {
+      const order = await apiSend<C.Order & { paymentPage?: { redirectUrl?: string } | null }>("POST", "me/orders", { token, body: toBody() });
+      useCart.setState({ lines: [] });
+      if (order.paymentPage?.redirectUrl) await Linking.openURL(order.paymentPage.redirectUrl).catch(() => undefined);
+      router.replace(`/order/detail-order?invoice=${order.orderNumber}`);
+    } catch (e) {
+      setError(errorMessage(e));
+      setBusy(false);
+    }
+  };
+
+  const discountRows = (quote
+    ? ([[t("session.voucherDiscount"), quote.voucherDiscount], [t("session.memberDiscount"), quote.memberDiscount], [t("session.shippingDiscount"), quote.shippingDiscount]] as [string, number][])
+    : []
+  ).filter(([, value]) => value > 0).map(([label, value]): [string, string] => [label, `−${formatRupiah(value)}`]);
 
   return (
     <Screen
       title={t("checkout.title")}
       footer={
         <>
-          {submitted && <Text className="mb-2 text-center text-xs text-accent">{t("checkout.demo")}</Text>}
-          <Button label={`${t("checkout.placeOrder")} · ${formatRupiah(subtotal)}`} onPress={() => setSubmitted(true)} />
+          {error ? <Text className="mb-2 text-center text-xs text-danger">{error}</Text> : null}
+          <Button
+            label={busy ? t("session.placing") : `${t("checkout.placeOrder")} · ${quote ? formatRupiah(quote.grandTotal) : formatRupiah(subtotal)}`}
+            disabled={busy || !quote}
+            onPress={placeOrder}
+          />
         </>
       }
     >
-      <Text className="font-serif text-2xl text-ink">{t("checkout.contact")}</Text>
-      <Field label={t("checkout.email")} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
+      <Text className="font-serif text-2xl text-ink">{t("session.address")}</Text>
+      {addresses.length === 0 ? (
+        <EmptyState title={t("session.noAddress")} action={t("session.addAddress")} onPress={() => router.push("/profile/address-book")} />
+      ) : (
+        <Choice
+          label={t("session.address")}
+          value={addressId}
+          onChange={setAddressId}
+          options={addresses.map((a) => ({ value: a.id, label: `${a.label} — ${a.recipientName}`, hint: [a.street, a.city, a.province].join(", ") }))}
+        />
+      )}
+      <Field label={t("checkout.note")} placeholder={t("checkout.notePlaceholder")} value={note} onChangeText={setNote} />
 
-      <Text className="mt-2 font-serif text-2xl text-ink">{t("checkout.delivery")}</Text>
-      <AddressFields />
-      <Field label={t("checkout.note")} placeholder={t("checkout.notePlaceholder")} />
+      <Choice label={t("session.shippingMethod")} value={shippingMethodId} onChange={setShippingMethodId} options={shippingMethods.map((m) => ({ value: m.id, label: `${m.courierName} ${m.serviceName}` }))} />
+      <Choice label={t("session.paymentMethod")} value={paymentMethod} onChange={setPaymentMethod} options={paymentMethods.map((m) => ({ value: m.code, label: m.name }))} />
 
       <Card className="mt-2 gap-4">
         <Text className="font-serif text-2xl text-ink">{t("checkout.summary")}</Text>
         {items.map((item) => (
           <LineItem key={`${item.productId}-${item.size}`} item={item} />
         ))}
-        <VoucherForm />
+        <VoucherForm onApply={setVoucherCode} message={voucherCode ? (error || t("session.voucherApplied")) : undefined} />
         <Rows
           rows={[
-            [t("checkout.subtotal"), formatRupiah(subtotal)],
-            [t("checkout.shipping"), t("checkout.shippingPending")],
-            [t("checkout.total"), formatRupiah(subtotal)],
+            [t("checkout.subtotal"), formatRupiah(quote?.itemsSubtotal ?? subtotal)],
+            ...discountRows,
+            [t("checkout.shipping"), quote ? formatRupiah(quote.shippingFee) : t("checkout.shippingPending")],
+            [t("checkout.total"), quote ? formatRupiah(quote.grandTotal) : t("session.calculating")],
           ]}
         />
       </Card>
