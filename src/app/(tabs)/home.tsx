@@ -7,7 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Header from "@/components/layout/home-header";
 import { Button } from "@/components/ui/button";
 import { Photo } from "@/components/ui/photo";
-import { banners, campaigns, collections, heroSlides, product, stores } from "@/data";
+import { banners, campaigns, collections, heroSlides, product, stores, ticker } from "@/data";
 import { ProductGrid } from "@/features/catalog/product-card";
 import { HeroCarousel } from "@/features/home/hero-carousel";
 import { Ticker } from "@/features/home/ticker";
@@ -16,7 +16,7 @@ import { useI18n } from "@/i18n";
 const categories = ["all", "men", "women"] as const;
 
 export default function HomeScreen() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [category, setCategory] = useState<(typeof categories)[number]>("all");
   const shown = category === "all" ? product : product.filter((item) => item.category === category);
   const [tint, setTint] = useState(heroSlides[0].tint);
@@ -33,7 +33,7 @@ export default function HomeScreen() {
         onScroll={(event) => setScrolled(event.nativeEvent.contentOffset.y > 24)}
       >
         <HeroCarousel onTintChange={setTint} />
-        <Ticker items={(["0", "1", "2", "3", "4"] as const).map((key) => t(`home.ticker.${key}`))} />
+        <Ticker items={ticker.map((m) => m[locale])} />
 
         <View className="px-4 py-14">
           <View className="mb-5 flex-row items-end justify-between">

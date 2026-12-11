@@ -44,4 +44,4 @@ Data katalog, akun, dan pesanan datang dari backend `lumora-api` (`../lumora-api
 cp .env.example .env.local   # EXPO_PUBLIC_API_URL
 ```
 
-Emulator Android memakai `http://10.0.2.2:8080`; HP asli memakai IP laptop. Token masuk disimpan di SecureStore perangkat. Sisa data contoh lokal hanya voucher.
+Emulator Android memakai `http://10.0.2.2:8080`; HP asli memakai IP laptop. Token masuk disimpan di SecureStore perangkat. Tidak ada lagi data contoh lokal; tipe kontrak ada di `src/types/contract.ts` (dihasilkan `npm run sync` di Data-Contract-Lumora).

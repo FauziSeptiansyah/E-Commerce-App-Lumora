@@ -1,8 +1,7 @@
 // Katalog dan konten dari backend Lumora (lumora-api). Diisi sekali saat app dibuka lewat loadCatalog();
 // layar baru tampil setelah itu (lihat CatalogGate), jadi semua ekspor di bawah sudah terisi saat dibaca.
 import type { ImageSourcePropType } from "react-native";
-import type * as C from "./contract/types";
-import { contract } from "./contract";
+import type * as C from "@/types/contract";
 import { apiGet, mediaIndex, toImage } from "./api";
 
 const SIZE_ORDER = ["XS", "S", "M", "L", "XL"] as const;
@@ -11,6 +10,7 @@ export type Product = {
   id: number;
   /** uuid di backend; dipakai untuk checkout nanti. */
   uuid: string;
+  slug: string;
   name: string;
   category: "men" | "women";
   image: ImageSourcePropType;
@@ -39,18 +39,22 @@ export const heroSlides: { productId: number; model: ImageSourcePropType; tint: 
 export const collections: { id: number; title: string; image: ImageSourcePropType }[] = [];
 export const campaigns: { id: number; title: string; image: ImageSourcePropType }[] = [];
 export const stores: { id: number; name: string; address: string; image: ImageSourcePropType }[] = [];
+export const ticker: { id: string; en: string }[] = [];
+export const sizeGuide: { size: string; chest: number; length: number }[] = [];
 export const banners = {} as Record<"journal" | "menswear" | "womenswear" | "quote" | "join", ImageSourcePropType>;
 
 const replace = <T,>(target: T[], rows: T[]) => void target.splice(0, target.length, ...rows);
 
 export async function loadCatalog() {
-  const [products, categories, hero, editorials, storeRows, bannerRows, media] = await Promise.all([
+  const [products, categories, hero, editorials, storeRows, bannerRows, tickerRows, sizeRows, media] = await Promise.all([
     apiGet<ApiProduct[]>("products?limit=200"),
     apiGet<C.Category[]>("categories"),
     apiGet<C.HeroSlide[]>("hero-slides?channel=app"),
     apiGet<C.Editorial[]>("editorials"),
     apiGet<C.Store[]>("stores"),
     apiGet<C.Banner[]>("banners?channel=app"),
+    apiGet<C.TickerMessage[]>("ticker-messages"),
+    apiGet<C.SizeGuide[]>("size-guides"),
     mediaIndex(),
   ]);
   const img = (path: string | null) => toImage(media, path);
@@ -69,7 +73,7 @@ export async function loadCatalog() {
   replace(product, products.map((p) => {
     const sizes = SIZE_ORDER.filter((s) => p.variants.some((v) => v.size === s));
     return {
-      id: numericId.get(p.id)!, uuid: p.id, name: p.name, category: rootOf(p.categoryId),
+      id: numericId.get(p.id)!, uuid: p.id, slug: p.slug, name: p.name, category: rootOf(p.categoryId),
       image: img(p.imagePrimary), image2: img(p.imageHover ?? p.imagePrimary),
       price: p.price, discount: p.effectiveDiscountPercent,
       stock: p.variants.reduce((sum, v) => sum + Math.max(0, v.available), 0),
@@ -82,6 +86,8 @@ export async function loadCatalog() {
   replace(collections, editorial("lookbook"));
   replace(campaigns, editorial("campaign"));
   replace(stores, storeRows.map((s, i) => ({ id: i + 1, name: s.name, address: s.address, image: img(s.image) })));
+  replace(ticker, tickerRows.sort((a, b) => a.sortOrder - b.sortOrder).map((m) => m.text));
+  replace(sizeGuide, sizeRows.filter((g) => !g.categoryId).map((g) => ({ size: g.size, chest: g.chestCm, length: g.lengthCm })));
   for (const b of bannerRows) banners[b.placement.replace("home_", "") as keyof typeof banners] = img(b.image);
 }
 
@@ -92,8 +98,3 @@ export type OrderStatus = "awaitingPayment" | "packed" | "shipping" | "completed
 
 /** Id angka produk di app untuk uuid dari backend. */
 export const productIdOf = (uuid: string) => numericId.get(uuid);
-
-// App hanya menampilkan voucher persen yang masih berlaku.
-export const vouchers = contract.vouchers
-  .filter((v) => v.isActive && v.discountType === "percent" && Date.parse(v.endsAt) > Date.now())
-  .map((v) => ({ code: v.code, percentOff: v.value, validUntil: v.endsAt.slice(0, 10), title: v.title }));

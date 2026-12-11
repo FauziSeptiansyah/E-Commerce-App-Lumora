@@ -95,7 +95,11 @@
     "alteration": "Penyesuaian panjang lengan tersedia tanpa biaya tambahan.",
     "quickView": "Lihat cepat",
     "onModel": "Dipakai model",
-    "fullDetail": "Detail lengkap"
+    "fullDetail": "Detail lengkap",
+    "reviews": "Ulasan",
+    "noReviews": "Belum ada ulasan.",
+    "chest": "Dada",
+    "length": "Panjang"
   },
   "wishlist": {
     "title": "Favorit",
@@ -136,7 +140,22 @@
     "code": "Kode voucher",
     "placeholder": "Masukkan kode",
     "apply": "Pakai",
-    "unavailable": "Versi demo: voucher belum bisa divalidasi."
+    "unavailable": "Versi demo: voucher belum bisa divalidasi.",
+    "creditBalance": "Saldo kredit toko",
+    "codeAtCheckout": "Kode voucher dimasukkan saat checkout.",
+    "noCredit": "Belum ada riwayat kredit.",
+    "reason": {
+      "return": "Retur",
+      "goodwill": "Kompensasi",
+      "used": "Dipakai",
+      "expired": "Kedaluwarsa"
+    },
+    "available": "Voucher untuk Anda",
+    "noneAvailable": "Belum ada voucher yang bisa dipakai.",
+    "minSpend": "Min. belanja {amount}",
+    "percentOff": "Diskon {value}%",
+    "amountOff": "Potongan {amount}",
+    "shippingOff": "Potongan ongkir {amount}"
   },
   "checkout": {
     "title": "Checkout",
@@ -336,5 +355,29 @@
     "working": "Memproses…",
     "openPayment": "Buka halaman pembayaran",
     "voucherApplied": "Kode dipakai."
+  },
+  "review": {
+    "title": "Tulis ulasan",
+    "rating": "Penilaian",
+    "comment": "Ulasan Anda",
+    "submit": "Kirim ulasan",
+    "done": "Sudah diulas",
+    "sent": "Ulasan terkirim."
+  },
+  "support": {
+    "title": "Bantuan",
+    "empty": "Belum ada tiket bantuan.",
+    "new": "Buat tiket baru",
+    "subject": "Subjek",
+    "order": "Pesanan terkait",
+    "noOrder": "Tidak terkait pesanan",
+    "message": "Pesan",
+    "submit": "Kirim tiket",
+    "sent": "Tiket terkirim.",
+    "status": {
+      "open": "Terbuka",
+      "in_progress": "Diproses",
+      "closed": "Selesai"
+    }
   }
 }

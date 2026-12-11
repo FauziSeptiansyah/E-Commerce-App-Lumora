@@ -3,7 +3,7 @@ import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 import { create } from "zustand";
 
-import type * as C from "@/data/contract/types";
+import type * as C from "@/types/contract";
 import { ApiError, apiSend } from "@/data/api";
 
 const KEY = "lumora.token";

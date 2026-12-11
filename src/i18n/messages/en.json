@@ -95,7 +95,11 @@
     "alteration": "Sleeve and length adjustments are available at no extra cost.",
     "quickView": "Quick view",
     "onModel": "On model",
-    "fullDetail": "Full details"
+    "fullDetail": "Full details",
+    "reviews": "Reviews",
+    "noReviews": "No reviews yet.",
+    "chest": "Chest",
+    "length": "Length"
   },
   "wishlist": {
     "title": "Wishlist",
@@ -136,7 +140,22 @@
     "code": "Voucher code",
     "placeholder": "Enter code",
     "apply": "Apply",
-    "unavailable": "Demo: vouchers cannot be validated yet."
+    "unavailable": "Demo: vouchers cannot be validated yet.",
+    "creditBalance": "Store credit balance",
+    "codeAtCheckout": "Enter voucher codes at checkout.",
+    "noCredit": "No credit history yet.",
+    "reason": {
+      "return": "Return",
+      "goodwill": "Goodwill",
+      "used": "Used",
+      "expired": "Expired"
+    },
+    "available": "Vouchers for you",
+    "noneAvailable": "No vouchers available right now.",
+    "minSpend": "Min. spend {amount}",
+    "percentOff": "{value}% off",
+    "amountOff": "{amount} off",
+    "shippingOff": "{amount} off shipping"
   },
   "checkout": {
     "title": "Checkout",
@@ -336,5 +355,29 @@
     "working": "Working…",
     "openPayment": "Open payment page",
     "voucherApplied": "Code applied."
+  },
+  "review": {
+    "title": "Write a review",
+    "rating": "Rating",
+    "comment": "Your review",
+    "submit": "Submit review",
+    "done": "Reviewed",
+    "sent": "Review sent."
+  },
+  "support": {
+    "title": "Help",
+    "empty": "No support tickets yet.",
+    "new": "New ticket",
+    "subject": "Subject",
+    "order": "Related order",
+    "noOrder": "Not about an order",
+    "message": "Message",
+    "submit": "Send ticket",
+    "sent": "Ticket sent.",
+    "status": {
+      "open": "Open",
+      "in_progress": "In progress",
+      "closed": "Closed"
+    }
   }
 }
