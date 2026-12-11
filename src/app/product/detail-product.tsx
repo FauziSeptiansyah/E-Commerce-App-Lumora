@@ -1,13 +1,14 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { ArrowLeft, Heart, ShoppingBag } from "lucide-react-native";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Photo } from "@/components/ui/photo";
-import { product, type Product } from "@/data";
+import { product, sizeGuide, type Product } from "@/data";
+import { apiSend } from "@/data/api";
 import { Price } from "@/features/catalog/price";
 import { ProductCard } from "@/features/catalog/product-card";
 import { useCart } from "@/features/cart/store";
@@ -112,10 +113,12 @@ function Detail({ item }: { item: Product }) {
           <Accordion
             items={[
               { title: t("product.detail"), content: `${item.description[locale]}\n${t("product.weight", { weight: item.weight })}` },
-              { title: t("product.sizeChart"), content: t("product.sizeChartText") },
+              { title: t("product.sizeChart"), content: [t("product.sizeChartText"), ...sizeGuide.map((g) => `${g.size}: ${t("product.chest")} ${g.chest} cm · ${t("product.length")} ${g.length} cm`)].join("\n") },
               { title: t("product.delivery"), content: t("product.deliveryText") },
             ]}
           />
+
+          <Reviews slug={item.slug} />
 
           <View>
             <Text className="mb-4 font-serif text-2xl text-ink">{t("product.related")}</Text>
@@ -144,5 +147,31 @@ function Detail({ item }: { item: Product }) {
         </View>
       </View>
     </SafeAreaView>
+  );
+}
+
+type PublicReview = { id: string; rating: number; comment: string | null; reply: string | null; authorName: string };
+
+/** Ulasan yang sudah tayang untuk produk ini (GET /v1/products/{slug}/reviews). */
+function Reviews({ slug }: { slug: string }) {
+  const { t } = useI18n();
+  const [reviews, setReviews] = useState<PublicReview[] | null>(null);
+  useEffect(() => {
+    let current = true;
+    apiSend<PublicReview[]>("GET", `products/${slug}/reviews?limit=20`).then((rows) => current && setReviews(rows), () => current && setReviews([]));
+    return () => { current = false; };
+  }, [slug]);
+  return (
+    <View>
+      <Text className="mb-3 font-serif text-2xl text-ink">{t("product.reviews")}</Text>
+      {reviews && reviews.length === 0 && <Text className="text-sm text-muted">{t("product.noReviews")}</Text>}
+      {reviews?.map((r) => (
+        <View key={r.id} className="gap-1 border-t border-line py-3">
+          <Text className="text-sm font-semibold text-ink">{r.authorName} · {"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</Text>
+          {r.comment ? <Text className="text-sm text-ink">{r.comment}</Text> : null}
+          {r.reply ? <Text className="text-sm text-muted">↳ {r.reply}</Text> : null}
+        </View>
+      ))}
+    </View>
   );
 }

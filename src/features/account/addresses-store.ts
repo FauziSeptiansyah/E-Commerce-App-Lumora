@@ -1,7 +1,7 @@
 import { create } from "zustand";
 
 import { apiSend } from "@/data/api";
-import type * as C from "@/data/contract/types";
+import type * as C from "@/types/contract";
 import { useSession } from "@/features/auth/session";
 
 export type AddressInput = Pick<C.CustomerAddress, "label" | "recipientName" | "phone" | "street" | "district" | "city" | "province" | "postalCode" | "isDefault">;

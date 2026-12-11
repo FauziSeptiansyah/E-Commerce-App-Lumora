@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Card, EmptyState } from "@/components/ui/card";
 import { Photo } from "@/components/ui/photo";
 import { priceLines, useCart } from "@/features/cart/store";
-import { VoucherForm } from "@/features/order/voucher-form";
 import { useI18n } from "@/i18n";
 import { formatRupiah } from "@/lib/format";
 
@@ -68,7 +67,6 @@ export default function CartScreen() {
           <Text className="text-lg font-semibold text-ink">{formatRupiah(subtotal)}</Text>
         </View>
         <Text className="text-xs text-muted">{t("cart.shippingNote")}</Text>
-        <VoucherForm />
         <Button label={t("cart.checkout")} onPress={() => router.push("/checkout")} />
       </Card>
     </Screen>

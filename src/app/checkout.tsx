@@ -10,7 +10,7 @@ import { Choice } from "@/components/ui/choice";
 import { Field } from "@/components/ui/field";
 import { product } from "@/data";
 import { apiSend } from "@/data/api";
-import type * as C from "@/data/contract/types";
+import type * as C from "@/types/contract";
 import { useAddresses } from "@/features/account/addresses-store";
 import { errorMessage, useSession } from "@/features/auth/session";
 import { LineItem } from "@/features/cart/line-item";

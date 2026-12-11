@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Linking } from "react-native";
 import { Text } from "react-native";
 
@@ -7,6 +7,9 @@ import { Screen } from "@/components/layout/screen";
 import { Button } from "@/components/ui/button";
 import { Card, Rows } from "@/components/ui/card";
 import { LineItem } from "@/features/cart/line-item";
+import { apiSend } from "@/data/api";
+import { ReviewForm } from "@/features/order/review-form";
+import type * as C from "@/types/contract";
 import { priceLines } from "@/features/cart/store";
 import { useSession } from "@/features/auth/session";
 import { useOrders } from "@/features/order/orders-store";
@@ -19,7 +22,13 @@ export default function DetailOrderScreen() {
   const token = useSession((s) => s.token);
   const { orders, load } = useOrders();
   useEffect(() => { if (orders.length === 0) void load(); }, [orders.length, load, token]);
+  const [reviewed, setReviewed] = useState<string[]>([]);
   const order = orders.find((item) => item.invoice === invoice) ?? orders[0];
+  const completed = order?.status === "completed";
+  useEffect(() => {
+    if (!token || !completed) return;
+    apiSend<C.Review[]>("GET", "me/reviews?limit=200", { token }).then((rows) => setReviewed(rows.map((r) => r.orderItemId).filter((id): id is string => !!id)), () => undefined);
+  }, [token, completed]);
   if (!order) {
     return (
       <Screen title={t("order.detailTitle")}>
@@ -41,6 +50,17 @@ export default function DetailOrderScreen() {
           <LineItem key={`${item.productId}-${item.size}`} item={item} />
         ))}
       </Card>
+      {completed && items.map((item) => {
+        const itemId = order.itemIds[`${item.productId}-${item.size}`];
+        if (!itemId) return null;
+        return (
+          <Card key={`review-${itemId}`} className="gap-3">
+            <Text className="text-sm font-semibold text-ink">{item.product.name}</Text>
+            {reviewed.includes(itemId) ? <Text className="text-xs text-accent">{t("review.done")}</Text>
+              : <ReviewForm orderItemId={itemId} onDone={() => setReviewed((ids) => [...ids, itemId])} />}
+          </Card>
+        );
+      })}
       <Card>
         <Rows
           rows={[
