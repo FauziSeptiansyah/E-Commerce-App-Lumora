@@ -44,22 +44,3 @@ export function BirthDateFields({ values, onChange }: { values?: Birth; onChange
     </View>
   );
 }
-
-export function AddressFields() {
-  const { t } = useI18n();
-  return (
-    <>
-      <NameFields />
-      <Field label={t("form.phone")} keyboardType="phone-pad" autoComplete="tel" />
-      <Field label={t("form.address")} autoComplete="street-address" />
-      <View className="flex-row gap-3">
-        <Field className="flex-1" label={t("form.province")} />
-        <Field className="flex-1" label={t("form.city")} />
-      </View>
-      <View className="flex-row gap-3">
-        <Field className="flex-1" label={t("form.district")} />
-        <Field className="flex-1" label={t("form.postalCode")} keyboardType="number-pad" maxLength={5} />
-      </View>
-    </>
-  );
-}

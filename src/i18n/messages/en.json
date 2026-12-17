@@ -258,7 +258,11 @@
     "country": "Country/Region",
     "select": "Select",
     "demo": "Demo: nothing was sent or saved.",
-    "mismatch": "Passwords do not match."
+    "mismatch": "Passwords do not match.",
+    "search": "Search",
+    "noResults": "No results.",
+    "close": "Close",
+    "notStandard": "This name is not standard. Pick it again from the list so shipping can be calculated."
   },
   "auth": {
     "signIn": "Sign in",
@@ -354,7 +358,9 @@
     "badBirth": "Invalid date of birth.",
     "working": "Working…",
     "openPayment": "Open payment page",
-    "voucherApplied": "Code applied."
+    "voucherApplied": "Code applied.",
+    "expired": "Your session has ended. Please sign in again.",
+    "shipUnavailable": "Not available to {province}"
   },
   "review": {
     "title": "Write a review",

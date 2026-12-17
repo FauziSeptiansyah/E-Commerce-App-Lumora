@@ -8,10 +8,12 @@ import { EmptyState } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { BirthDateFields, birthFromIso, birthToIso, NameFields, type Birth } from "@/features/account/profile-fields";
 import { errorMessage, useSession } from "@/features/auth/session";
+import { useSignInTitle } from "@/features/auth/use-sign-in-title";
 import { useI18n } from "@/i18n";
 
 export default function DetailProfileScreen() {
   const { t } = useI18n();
+  const signInTitle = useSignInTitle();
   const { profile, updateProfile } = useSession();
   const [name, setName] = useState({ first: profile?.firstName ?? "", last: profile?.lastName ?? "" });
   const [phone, setPhone] = useState(profile?.phone ?? "");
@@ -22,7 +24,7 @@ export default function DetailProfileScreen() {
   if (!profile) {
     return (
       <Screen title={t("account.detailProfile")}>
-        <EmptyState title={t("session.signInFirst")} action={t("session.signIn")} onPress={() => router.push("/auth/sign-in")} />
+        <EmptyState title={signInTitle} action={t("session.signIn")} onPress={() => router.push("/auth/sign-in")} />
       </Screen>
     );
   }

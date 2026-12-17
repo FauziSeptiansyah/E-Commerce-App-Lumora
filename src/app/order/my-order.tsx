@@ -10,6 +10,7 @@ import type { OrderStatus } from "@/data";
 import { useSession } from "@/features/auth/session";
 import { useOrders } from "@/features/order/orders-store";
 import { priceLines } from "@/features/cart/store";
+import { useSignInTitle } from "@/features/auth/use-sign-in-title";
 import { useI18n } from "@/i18n";
 import { formatDate, formatRupiah } from "@/lib/format";
 
@@ -19,6 +20,7 @@ const CLOSED: OrderStatus[] = ["cancelled", "returnRequested", "refunded"];
 
 export default function MyOrdersScreen() {
   const { t, locale } = useI18n();
+  const signInTitle = useSignInTitle();
   const token = useSession((s) => s.token);
   const { orders, loading, error, load } = useOrders();
   useEffect(() => { void load(); }, [load, token]);
@@ -28,7 +30,7 @@ export default function MyOrdersScreen() {
   if (!token) {
     return (
       <Screen title={t("order.title")}>
-        <EmptyState title={t("session.signInFirst")} action={t("session.signIn")} onPress={() => router.push("/auth/sign-in")} />
+        <EmptyState title={signInTitle} action={t("session.signIn")} onPress={() => router.push("/auth/sign-in")} />
       </Screen>
     );
   }

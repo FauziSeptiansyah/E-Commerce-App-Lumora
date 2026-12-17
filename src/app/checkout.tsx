@@ -16,6 +16,7 @@ import { errorMessage, useSession } from "@/features/auth/session";
 import { LineItem } from "@/features/cart/line-item";
 import { priceLines, useCart } from "@/features/cart/store";
 import { VoucherForm } from "@/features/order/voucher-form";
+import { useSignInTitle } from "@/features/auth/use-sign-in-title";
 import { useI18n } from "@/i18n";
 import { formatRupiah } from "@/lib/format";
 
@@ -23,6 +24,7 @@ type Quote = { itemsSubtotal: number; voucherDiscount: number; memberDiscount: n
 
 export default function CheckoutScreen() {
   const { t } = useI18n();
+  const signInTitle = useSignInTitle();
   const lines = useCart((state) => state.lines);
   const token = useSession((s) => s.token);
   const { addresses, load } = useAddresses();
@@ -36,6 +38,8 @@ export default function CheckoutScreen() {
   const [voucherCode, setVoucherCode] = useState("");
   const [note, setNote] = useState("");
   const [quote, setQuote] = useState<Quote | null>(null);
+  // Ongkir tiap layanan untuk alamat dan isi keranjang sekarang; "unavailable" bila kurir tidak melayani provinsi itu.
+  const [availability, setAvailability] = useState<{ key: string; byMethod: Record<string, number | "unavailable" | "unknown"> }>({ key: "", byMethod: {} });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -56,12 +60,12 @@ export default function CheckoutScreen() {
   const addressId = pickedAddress || addresses.find((a) => a.isDefault)?.id || addresses[0]?.id || "";
 
   /** Id varian di backend untuk (produk, ukuran) di keranjang. */
-  const toBody = () => ({
+  const toBody = (methodId = shippingMethodId) => ({
     items: items.map((i) => {
       const variant = product.find((p) => p.id === i.productId)?.variants.find((v) => v.size === i.size);
       return { variantId: variant?.id ?? "", quantity: i.quantity };
     }),
-    addressId, shippingMethodId, voucherCode: voucherCode.trim(), paymentMethod, customerNote: note.trim() || null,
+    addressId, shippingMethodId: methodId, voucherCode: voucherCode.trim(), paymentMethod, customerNote: note.trim() || null,
   });
 
   const key = JSON.stringify([lines, addressId, shippingMethodId, voucherCode]);
@@ -76,6 +80,34 @@ export default function CheckoutScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, token]);
 
+  // Periksa tiap layanan ke alamat ini, supaya pembeli tidak memilih kurir yang ternyata tidak melayani provinsinya.
+  const availabilityKey = JSON.stringify([lines, addressId, voucherCode, shippingMethods.map((m) => m.id)]);
+  useEffect(() => {
+    if (!token || !addressId || lines.length === 0 || shippingMethods.length === 0) return;
+    let current = true;
+    void Promise.all(
+      shippingMethods.map(async (m) => {
+        try {
+          return [m.id, (await apiSend<Quote>("POST", "me/checkout/quote", { token, body: toBody(m.id) })).shippingFee] as const;
+        } catch (e) {
+          // Pesan backend: "layanan kurir tidak tersedia untuk provinsi ...". Galat lain (stok, voucher) bukan soal kurir.
+          return [m.id, /kurir/i.test(errorMessage(e)) ? "unavailable" : "unknown"] as const;
+        }
+      }),
+    ).then((entries) => {
+      if (!current) return;
+      const byMethod = Object.fromEntries(entries);
+      setAvailability({ key: availabilityKey, byMethod });
+      // Layanan terpilih tidak melayani alamat ini: pindah ke layanan pertama yang bisa.
+      const firstOk = shippingMethods.find((m) => byMethod[m.id] !== "unavailable");
+      setShippingMethodId((currentId) => (byMethod[currentId] === "unavailable" && firstOk ? firstOk.id : currentId));
+    });
+    return () => { current = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [availabilityKey, token]);
+  const byMethod = availability.key === availabilityKey ? availability.byMethod : {};
+  const province = addresses.find((a) => a.id === addressId)?.province ?? "";
+
   if (items.length === 0) {
     return (
       <Screen title={t("checkout.title")}>
@@ -86,7 +118,7 @@ export default function CheckoutScreen() {
   if (!token) {
     return (
       <Screen title={t("checkout.title")}>
-        <EmptyState title={t("session.signInFirst")} action={t("session.signIn")} onPress={() => router.push("/auth/sign-in")} />
+        <EmptyState title={signInTitle} action={t("session.signIn")} onPress={() => router.push("/auth/sign-in")} />
       </Screen>
     );
   }
@@ -136,7 +168,15 @@ export default function CheckoutScreen() {
       )}
       <Field label={t("checkout.note")} placeholder={t("checkout.notePlaceholder")} value={note} onChangeText={setNote} />
 
-      <Choice label={t("session.shippingMethod")} value={shippingMethodId} onChange={setShippingMethodId} options={shippingMethods.map((m) => ({ value: m.id, label: `${m.courierName} ${m.serviceName}` }))} />
+      <Choice label={t("session.shippingMethod")} value={shippingMethodId} onChange={setShippingMethodId} options={shippingMethods.map((m) => {
+        const status = byMethod[m.id];
+        return {
+          value: m.id,
+          label: `${m.courierName} ${m.serviceName}`,
+          disabled: status === "unavailable",
+          hint: status === "unavailable" ? t("session.shipUnavailable", { province }) : typeof status === "number" ? formatRupiah(status) : undefined,
+        };
+      })} />
       <Choice label={t("session.paymentMethod")} value={paymentMethod} onChange={setPaymentMethod} options={paymentMethods.map((m) => ({ value: m.code, label: m.name }))} />
 
       <Card className="mt-2 gap-4">

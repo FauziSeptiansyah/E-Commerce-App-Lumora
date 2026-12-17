@@ -4,6 +4,12 @@ import type { ImageSourcePropType } from "react-native";
 
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "http://127.0.0.1:8080").replace(/\/$/, "");
 
+let onUnauthorized: (() => void) | null = null;
+/** Dipanggil sekali token pelanggan ditolak server (sesi habis). Didaftarkan oleh penyimpanan sesi. */
+export const setUnauthorizedHandler = (handler: () => void) => {
+  onUnauthorized = handler;
+};
+
 export class ApiError extends Error {
   constructor(message: string, public status: number) {
     super(message);
@@ -49,6 +55,8 @@ export async function apiSend<T = unknown>(method: "GET" | "POST" | "PUT" | "PAT
   }
   if (response.status === 204) return undefined as T;
   const body = (await response.json().catch(() => null)) as { data?: T; error?: { message?: string } } | null;
+  // Token ditolak: sesi habis atau akun dinonaktifkan. Percobaan masuk (tanpa token) tidak termasuk.
+  if (response.status === 401 && options.token) onUnauthorized?.();
   if (!response.ok) throw new ApiError(body?.error?.message ?? `API menjawab ${response.status}.`, response.status);
   return body?.data as T;
 }
