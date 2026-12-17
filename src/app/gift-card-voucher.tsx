@@ -7,12 +7,14 @@ import { router } from "expo-router";
 import { apiSend } from "@/data/api";
 import type * as C from "@/types/contract";
 import { useSession } from "@/features/auth/session";
+import { useSignInTitle } from "@/features/auth/use-sign-in-title";
 import { useI18n } from "@/i18n";
 import { formatDate, formatRupiah } from "@/lib/format";
 
 // Saldo dan riwayat kredit toko (/v1/me/store-credit). Kode voucher dimasukkan saat checkout dan diperiksa server.
 export default function GiftCardVoucherScreen() {
   const { t, locale } = useI18n();
+  const signInTitle = useSignInTitle();
   const { token, profile } = useSession();
   const [history, setHistory] = useState<C.StoreCreditTransaction[]>([]);
   const [vouchers, setVouchers] = useState<C.Voucher[]>([]);
@@ -28,7 +30,7 @@ export default function GiftCardVoucherScreen() {
   if (!token) {
     return (
       <Screen title={t("voucher.title")}>
-        <EmptyState title={t("session.signInFirst")} action={t("session.signIn")} onPress={() => router.push("/auth/sign-in")} />
+        <EmptyState title={signInTitle} action={t("session.signIn")} onPress={() => router.push("/auth/sign-in")} />
       </Screen>
     );
   }

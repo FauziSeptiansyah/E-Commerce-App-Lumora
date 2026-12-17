@@ -11,6 +11,7 @@ import { useI18n } from "@/i18n";
 export default function SignInScreen() {
   const { t } = useI18n();
   const signIn = useSession((s) => s.signIn);
+  const expired = useSession((s) => s.expired);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -21,7 +22,9 @@ export default function SignInScreen() {
     setError("");
     try {
       await signIn(email, password);
-      router.replace("/account");
+      // Kembali ke layar yang meminta masuk (mis. checkout); tanpa riwayat, ke akun.
+      if (router.canGoBack()) router.back();
+      else router.replace("/account");
     } catch (e) {
       setError(errorMessage(e));
     }
@@ -29,7 +32,7 @@ export default function SignInScreen() {
   };
 
   return (
-    <AuthScreen title={t("auth.signIn")} text={t("auth.signInText")}>
+    <AuthScreen title={t("auth.signIn")} text={expired ? t("session.expired") : t("auth.signInText")}>
       <Field label={t("form.email")} keyboardType="email-address" autoCapitalize="none" autoComplete="email" value={email} onChangeText={setEmail} />
       <Field label={t("form.password")} secureTextEntry autoComplete="current-password" value={password} onChangeText={setPassword} />
       <TouchableOpacity className="self-end" onPress={() => router.push("/auth/forgot-pass")}>

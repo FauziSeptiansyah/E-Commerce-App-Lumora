@@ -4,7 +4,7 @@ import { Platform } from "react-native";
 import { create } from "zustand";
 
 import type * as C from "@/types/contract";
-import { ApiError, apiSend } from "@/data/api";
+import { ApiError, apiSend, setUnauthorizedHandler } from "@/data/api";
 
 const KEY = "lumora.token";
 
@@ -20,6 +20,9 @@ type Session = {
   profile: C.Customer | null;
   /** Sudah mencoba memulihkan sesi dari penyimpanan. */
   ready: boolean;
+  /** Sesi berakhir karena token ditolak server; hilang setelah masuk lagi. */
+  expired: boolean;
+  expire: () => Promise<void>;
   restore: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (input: { email: string; password: string; firstName: string; lastName: string; phone: string; birthDate: string | null }) => Promise<void>;
@@ -34,12 +37,18 @@ export const useSession = create<Session>()((set, get) => {
     const { token } = await apiSend<TokenReply>("POST", `auth/${path}`, { body });
     await storage.set(token);
     const profile = await apiSend<C.Customer>("GET", "me", { token });
-    set({ token, profile });
+    set({ token, profile, expired: false });
   };
   return {
     token: null,
     profile: null,
     ready: false,
+    expired: false,
+    expire: async () => {
+      if (!get().token) return;
+      await storage.clear();
+      set({ token: null, profile: null, expired: true });
+    },
     restore: async () => {
       const token = await storage.get().catch(() => null);
       if (!token) return set({ ready: true });
@@ -47,8 +56,9 @@ export const useSession = create<Session>()((set, get) => {
         set({ token, profile: await apiSend<C.Customer>("GET", "me", { token }), ready: true });
       } catch (error) {
         // Token ditolak (kedaluwarsa): keluar. Galat jaringan: simpan token, coba lagi nanti.
-        if (error instanceof ApiError && error.status === 401) await storage.clear();
-        set({ token: error instanceof ApiError && error.status === 401 ? null : token, profile: null, ready: true });
+        const rejected = error instanceof ApiError && error.status === 401;
+        if (rejected) await storage.clear();
+        set({ token: rejected ? null : token, profile: null, ready: true, expired: rejected });
       }
     },
     signIn: (email, password) => open("login", { email: email.trim(), password }),
@@ -63,6 +73,8 @@ export const useSession = create<Session>()((set, get) => {
     },
   };
 });
+
+setUnauthorizedHandler(() => void useSession.getState().expire());
 
 /** Pesan galat yang aman ditampilkan ke pengguna. */
 export const errorMessage = (error: unknown) => (error instanceof ApiError ? error.message : "Terjadi kesalahan. Coba lagi.");

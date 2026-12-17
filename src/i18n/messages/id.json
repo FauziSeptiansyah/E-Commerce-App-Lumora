@@ -258,7 +258,11 @@
     "country": "Negara",
     "select": "Pilih",
     "demo": "Versi demo: data tidak dikirim atau disimpan.",
-    "mismatch": "Kata sandi tidak sama."
+    "mismatch": "Kata sandi tidak sama.",
+    "search": "Cari",
+    "noResults": "Tidak ditemukan.",
+    "close": "Tutup",
+    "notStandard": "Nama ini tidak baku. Pilih ulang dari daftar agar ongkir bisa dihitung."
   },
   "auth": {
     "signIn": "Masuk",
@@ -354,7 +358,9 @@
     "badBirth": "Tanggal lahir tidak valid.",
     "working": "Memproses…",
     "openPayment": "Buka halaman pembayaran",
-    "voucherApplied": "Kode dipakai."
+    "voucherApplied": "Kode dipakai.",
+    "expired": "Sesi berakhir, silakan masuk lagi.",
+    "shipUnavailable": "Tidak tersedia ke {province}"
   },
   "review": {
     "title": "Tulis ulasan",

@@ -9,6 +9,7 @@ import { Choice } from "@/components/ui/choice";
 import { Field } from "@/components/ui/field";
 import { apiSend } from "@/data/api";
 import { errorMessage, useSession } from "@/features/auth/session";
+import { useSignInTitle } from "@/features/auth/use-sign-in-title";
 import { useI18n } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import type * as C from "@/types/contract";
@@ -16,6 +17,7 @@ import type * as C from "@/types/contract";
 // Tiket bantuan pelanggan: daftar (me/tickets) dan formulir tiket baru.
 export default function SupportScreen() {
   const { t, locale } = useI18n();
+  const signInTitle = useSignInTitle();
   const token = useSession((s) => s.token);
   const [tickets, setTickets] = useState<C.SupportTicket[]>([]);
   const [orders, setOrders] = useState<C.Order[]>([]);
@@ -36,7 +38,7 @@ export default function SupportScreen() {
   if (!token) {
     return (
       <Screen title={t("support.title")}>
-        <EmptyState title={t("session.signInFirst")} action={t("session.signIn")} onPress={() => router.push("/auth/sign-in")} />
+        <EmptyState title={signInTitle} action={t("session.signIn")} onPress={() => router.push("/auth/sign-in")} />
       </Screen>
     );
   }

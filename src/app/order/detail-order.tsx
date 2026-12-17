@@ -13,11 +13,13 @@ import type * as C from "@/types/contract";
 import { priceLines } from "@/features/cart/store";
 import { useSession } from "@/features/auth/session";
 import { useOrders } from "@/features/order/orders-store";
+import { useSignInTitle } from "@/features/auth/use-sign-in-title";
 import { useI18n } from "@/i18n";
 import { formatDate, formatRupiah } from "@/lib/format";
 
 export default function DetailOrderScreen() {
   const { t, locale } = useI18n();
+  const signInTitle = useSignInTitle();
   const { invoice } = useLocalSearchParams<{ invoice?: string }>();
   const token = useSession((s) => s.token);
   const { orders, load } = useOrders();
@@ -32,7 +34,7 @@ export default function DetailOrderScreen() {
   if (!order) {
     return (
       <Screen title={t("order.detailTitle")}>
-        <Text className="text-sm text-muted">{token ? t("session.working") : t("session.signInFirst")}</Text>
+        <Text className="text-sm text-muted">{token ? t("session.working") : signInTitle}</Text>
         {!token && <Button label={t("session.signIn")} onPress={() => router.push("/auth/sign-in")} />}
       </Screen>
     );
