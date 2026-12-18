@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 
@@ -12,6 +12,7 @@ export default function SignInScreen() {
   const { t } = useI18n();
   const signIn = useSession((s) => s.signIn);
   const expired = useSession((s) => s.expired);
+  const { reset } = useLocalSearchParams<{ reset?: string }>();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -32,7 +33,7 @@ export default function SignInScreen() {
   };
 
   return (
-    <AuthScreen title={t("auth.signIn")} text={expired ? t("session.expired") : t("auth.signInText")}>
+    <AuthScreen title={t("auth.signIn")} text={reset === "1" ? t("auth.resetDone") : expired ? t("session.expired") : t("auth.signInText")}>
       <Field label={t("form.email")} keyboardType="email-address" autoCapitalize="none" autoComplete="email" value={email} onChangeText={setEmail} />
       <Field label={t("form.password")} secureTextEntry autoComplete="current-password" value={password} onChangeText={setPassword} />
       <TouchableOpacity className="self-end" onPress={() => router.push("/auth/forgot-pass")}>

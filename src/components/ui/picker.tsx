@@ -49,7 +49,7 @@ export function Picker({ label, value, options, onChange, disabled, className = 
       </TouchableOpacity>
       {!known && <Text className="text-xs text-danger">{t("form.notStandard")}</Text>}
 
-      <Modal visible={open} animationType="slide" onRequestClose={close}>
+      <Modal visible={open} animationType="none" onRequestClose={close}>
         <SafeAreaProvider>
           <SafeAreaView className="flex-1 bg-canvas">
             <View className="flex-row items-center gap-3 p-3">

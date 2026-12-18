@@ -21,6 +21,9 @@ Semua perubahan app mobile yang perlu diketahui, disusun menurut waktu catatan d
 
 | Waktu | Catatan |
 |---|---|
+| 2026-12-18 16:28 | [Lupa kata sandi di app memakai kode email dari backend](2026-12-18_1628.md) |
+| 2026-12-18 16:17 | [App lebih ringan: tanpa animasi berat, expo-image, ikon dan splash diperbaiki, filter Belanja baru](2026-12-18_1617.md) |
+| 2026-12-18 16:13 | [Layar notifikasi tanpa contoh palsu dan penjelasan nomor resi](2026-12-18_1613.md) |
 | 2026-12-14 13:59 | [Pemilih wilayah resmi untuk alamat, pemeriksaan ongkir per alamat, dan penanganan sesi berakhir](2026-12-14_1359.md) |
 | 2026-12-12 00:15 | [Seluruh data app kini dari API dan data lokal dihapus](2026-12-12_0015.md) |
 | 2026-12-11 23:29 | [App disambungkan ke backend lumora-api](2026-12-11_2329.md) |

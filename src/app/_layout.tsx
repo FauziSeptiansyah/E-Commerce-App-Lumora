@@ -31,7 +31,7 @@ export default function RootLayout() {
     <I18nProvider>
     <ThemeProvider value={theme}>
       <CatalogGate>
-      <Stack screenOptions={{ headerShown: false }}>
+      <Stack screenOptions={{ headerShown: false, animation: "none" }}>
         {/* Tabs utama */}
         <Stack.Screen name="(tabs)" />
 
