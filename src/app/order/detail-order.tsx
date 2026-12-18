@@ -66,8 +66,8 @@ export default function DetailOrderScreen() {
       <Card>
         <Rows
           rows={[
-            [t("order.courier"), order.courier],
-            [t("order.tracking"), order.trackingNumber ?? "—"],
+            [t("order.courier"), order.courier || "—"],
+            [t("order.tracking"), order.trackingNumber ?? t(`order.trackingEmpty.${order.status}` as never)],
             [t("order.address"), order.recipient.address],
             [t("order.phone"), order.recipient.phone],
           ]}

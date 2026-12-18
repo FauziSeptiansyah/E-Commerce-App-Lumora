@@ -13,7 +13,7 @@ export function Rows({ rows }: { rows: [string, string][] }) {
       {rows.map(([label, value]) => (
         <View key={label} className="flex-row justify-between gap-4">
           <Text className="text-sm text-muted">{label}</Text>
-          <Text className="flex-1 text-right text-sm text-ink">{value}</Text>
+          <Text className="flex-1 text-right text-sm text-ink" selectable>{value}</Text>
         </View>
       ))}
     </View>

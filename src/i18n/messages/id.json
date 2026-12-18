@@ -220,7 +220,16 @@
       "closed": "Batal & retur"
     },
     "empty": "Tidak ada pesanan dengan status ini.",
-    "payDemo": "Pembayaran belum tersedia di versi demo."
+    "payDemo": "Pembayaran belum tersedia di versi demo.",
+    "trackingEmpty": {
+      "awaitingPayment": "Menunggu pembayaran. Nomor resi muncul setelah pesanan dikirim.",
+      "packed": "Pesanan sedang dikemas. Nomor resi muncul setelah pesanan dikirim.",
+      "shipping": "Nomor resi belum diisi oleh toko.",
+      "completed": "—",
+      "cancelled": "—",
+      "returnRequested": "—",
+      "refunded": "—"
+    }
   },
   "account": {
     "profile": "Akun",
@@ -284,13 +293,23 @@
     "privacy": "Kebijakan Privasi dan Cookie",
     "emailPlaceholder": "Masukkan email Anda",
     "otpTitle": "Masukkan kode verifikasi (OTP)",
-    "otpSent": "Kode verifikasi (OTP) telah dikirim ke email Anda.",
     "otpNotReceived": "Belum menerima kode?",
     "resend": "Kirim ulang",
     "resendIn": "dalam {time}",
     "wrongEmail": "Email salah? Ubah",
     "here": "di sini",
-    "haveAccount": "Sudah punya akun? Masuk"
+    "haveAccount": "Sudah punya akun? Masuk",
+    "recoveryText": "Masukkan email akun Anda. Kami kirim kode 6 digit untuk mengatur ulang kata sandi.",
+    "sendCode": "Kirim kode",
+    "otpSentTo": "Kode 6 digit dikirim ke {email}. Berlaku 15 menit.",
+    "seconds": "detik",
+    "resent": "Bila akun terdaftar, kode baru sudah dikirim.",
+    "resetDone": "Kata sandi diperbarui. Silakan masuk.",
+    "codeInvalid": "Kode salah atau sudah tidak berlaku. Kembali dan masukkan kode lagi.",
+    "emailUnavailable": "Pengiriman email belum aktif. Hubungi toko.",
+    "tooMany": "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.",
+    "offline": "Tidak bisa menghubungi server. Periksa koneksi Anda.",
+    "resetFailed": "Gagal. Coba lagi."
   },
   "notFound": {
     "title": "Halaman tidak ditemukan",
@@ -310,31 +329,7 @@
   },
   "notification": {
     "title": "Notifikasi",
-    "ago": "{days} hari lalu",
-    "flashSale": {
-      "title": "Promo: Flash Sale hingga 45%",
-      "message": "Flash Sale sedang berlangsung! Diskon hingga 45% hanya hari ini."
-    },
-    "shipped": {
-      "title": "Pesanan Anda sedang dikirim",
-      "message": "Pesanan Anda sudah dikemas dan siap dikirim."
-    },
-    "voucher": {
-      "title": "Anda mendapat voucher baru",
-      "message": "Selamat! Anda mendapat voucher 25% untuk pembelian berikutnya."
-    },
-    "cart": {
-      "title": "Masih ada barang di keranjang",
-      "message": "Masih berminat? Barang di keranjang Anda cepat habis!"
-    },
-    "event": {
-      "title": "Acara & Kampanye",
-      "message": "Tinggal 2 hari lagi menuju Anniversary Sale!"
-    },
-    "collection": {
-      "title": "Produk & koleksi baru",
-      "message": "Koleksi terbaru kami sudah hadir, lihat sekarang!"
-    }
+    "empty": "Belum ada notifikasi."
   },
   "session": {
     "signInFirst": "Masuk dulu untuk melanjutkan.",

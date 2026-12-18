@@ -220,7 +220,16 @@
       "closed": "Cancelled & returns"
     },
     "empty": "No orders with this status.",
-    "payDemo": "Payment is not available in this demo."
+    "payDemo": "Payment is not available in this demo.",
+    "trackingEmpty": {
+      "awaitingPayment": "Awaiting payment. The tracking number appears once the order ships.",
+      "packed": "Your order is being packed. The tracking number appears once it ships.",
+      "shipping": "The store has not entered a tracking number yet.",
+      "completed": "—",
+      "cancelled": "—",
+      "returnRequested": "—",
+      "refunded": "—"
+    }
   },
   "account": {
     "profile": "Account",
@@ -284,13 +293,23 @@
     "privacy": "Privacy and Cookies Policy",
     "emailPlaceholder": "Input your email",
     "otpTitle": "Input your verification code (OTP)",
-    "otpSent": "Your verification code (OTP) has been sent to your email.",
     "otpNotReceived": "Haven't received the code?",
     "resend": "Resend",
     "resendIn": "in {time}",
     "wrongEmail": "Wrong email? Change it",
     "here": "here",
-    "haveAccount": "Already have an account? Sign in"
+    "haveAccount": "Already have an account? Sign in",
+    "recoveryText": "Enter your account email. We will send a 6-digit code to reset your password.",
+    "sendCode": "Send code",
+    "otpSentTo": "A 6-digit code was sent to {email}. Valid for 15 minutes.",
+    "seconds": "s",
+    "resent": "If the account exists, a new code has been sent.",
+    "resetDone": "Password updated. Please sign in.",
+    "codeInvalid": "The code is wrong or has expired. Go back and enter it again.",
+    "emailUnavailable": "Email sending is not enabled yet. Please contact the store.",
+    "tooMany": "Too many attempts. Try again in a few minutes.",
+    "offline": "Cannot reach the server. Check your connection.",
+    "resetFailed": "Something went wrong. Try again."
   },
   "notFound": {
     "title": "Page not found",
@@ -310,31 +329,7 @@
   },
   "notification": {
     "title": "Notifications",
-    "ago": "{days}d ago",
-    "flashSale": {
-      "title": "Promo: Flash Sale up to 45%",
-      "message": "Flash Sale is live! Up to 45% off today only."
-    },
-    "shipped": {
-      "title": "Your order is being shipped",
-      "message": "Your order is packed and ready to ship."
-    },
-    "voucher": {
-      "title": "You received a new voucher",
-      "message": "Congrats! You’ve earned a 25% voucher for your next purchase."
-    },
-    "cart": {
-      "title": "Items still in cart",
-      "message": "Still interested? Items in your cart are selling fast!"
-    },
-    "event": {
-      "title": "Event & Campaign",
-      "message": "Only 2 days left until our Anniversary Sale!"
-    },
-    "collection": {
-      "title": "New products & collections",
-      "message": "Our latest collection has dropped. Explore now!"
-    }
+    "empty": "No notifications yet."
   },
   "session": {
     "signInFirst": "Sign in to continue.",

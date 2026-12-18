@@ -6,6 +6,7 @@ export default function OrderLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
+        animation: "none",
       }}
     >
       <Stack.Screen name="list-order" />

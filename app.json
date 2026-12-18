@@ -4,7 +4,7 @@
     "slug": "Lumora",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/BrandLumora-Black.png",
+    "icon": "./assets/images/icon.png",
     "scheme": "lumora",
     "userInterfaceStyle": "light",
     "ios": {
@@ -12,12 +12,12 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/BrandLumora-Black.png",
+        "foregroundImage": "./assets/images/icon-foreground.png",
         "backgroundColor": "#f4f2ee"
       }
     },
     "web": {
-      "favicon": "./assets/images/BrandLumora-Black.png"
+      "favicon": "./assets/images/favicon.png"
     },
     "experiments": {
       "typedRoutes": true
@@ -28,13 +28,14 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/BrandLumora-Black.png",
+          "image": "./assets/images/splash-blank.png",
           "resizeMode": "contain",
           "backgroundColor": "#f4f2ee",
           "imageWidth": 200
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-image"
     ],
     "backgroundColor": "#f4f2ee"
   }
