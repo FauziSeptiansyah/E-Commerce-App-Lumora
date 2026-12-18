@@ -244,7 +244,12 @@
     "defaultAddress": "This will be your default shipping address",
     "greeting": "Hi, User",
     "subtitle": "Manage your account settings and personal information.",
-    "menu": "Account menu"
+    "menu": "Account menu",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "passwordChanged": "Password updated.",
+    "wrongCurrent": "The current password is wrong."
   },
   "form": {
     "firstName": "First name",
