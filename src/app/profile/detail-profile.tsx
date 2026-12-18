@@ -6,6 +6,7 @@ import { Screen } from "@/components/layout/screen";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
+import { ChangePassword } from "@/features/account/change-password";
 import { BirthDateFields, birthFromIso, birthToIso, NameFields, type Birth } from "@/features/account/profile-fields";
 import { errorMessage, useSession } from "@/features/auth/session";
 import { useSignInTitle } from "@/features/auth/use-sign-in-title";
@@ -51,6 +52,7 @@ export default function DetailProfileScreen() {
       <BirthDateFields values={birth} onChange={(key, value) => setBirth((b) => ({ ...b, [key]: value }))} />
       <Button className="mt-2" label={busy ? t("session.working") : t("account.update")} disabled={busy} onPress={save} />
       {message && <Text className={`text-center text-xs ${message.ok ? "text-accent" : "text-danger"}`}>{message.text}</Text>}
+      <ChangePassword />
     </Screen>
   );
 }

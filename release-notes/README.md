@@ -21,6 +21,7 @@ Semua perubahan app mobile yang perlu diketahui, disusun menurut waktu catatan d
 
 | Waktu | Catatan |
 |---|---|
+| 2026-12-18 17:27 | [Ubah kata sandi di Detail profil](2026-12-18_1727.md) |
 | 2026-12-18 16:28 | [Lupa kata sandi di app memakai kode email dari backend](2026-12-18_1628.md) |
 | 2026-12-18 16:17 | [App lebih ringan: tanpa animasi berat, expo-image, ikon dan splash diperbaiki, filter Belanja baru](2026-12-18_1617.md) |
 | 2026-12-18 16:13 | [Layar notifikasi tanpa contoh palsu dan penjelasan nomor resi](2026-12-18_1613.md) |

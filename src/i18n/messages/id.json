@@ -244,7 +244,12 @@
     "defaultAddress": "Ini akan menjadi alamat pengiriman utama Anda",
     "greeting": "Halo, Pengguna",
     "subtitle": "Kelola pengaturan akun dan informasi pribadi Anda.",
-    "menu": "Menu akun"
+    "menu": "Menu akun",
+    "changePassword": "Ubah kata sandi",
+    "currentPassword": "Kata sandi saat ini",
+    "newPassword": "Kata sandi baru",
+    "passwordChanged": "Kata sandi diperbarui.",
+    "wrongCurrent": "Kata sandi saat ini salah."
   },
   "form": {
     "firstName": "Nama depan",
