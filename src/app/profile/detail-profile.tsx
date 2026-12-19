@@ -1,6 +1,7 @@
+import Checkbox from "expo-checkbox";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 
 import { Screen } from "@/components/layout/screen";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ export default function DetailProfileScreen() {
   const [name, setName] = useState({ first: profile?.firstName ?? "", last: profile?.lastName ?? "" });
   const [phone, setPhone] = useState(profile?.phone ?? "");
   const [birth, setBirth] = useState<Birth>(birthFromIso(profile?.birthDate));
+  const [promo, setPromo] = useState(profile?.marketingOptIn ?? false);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -35,7 +37,7 @@ export default function DetailProfileScreen() {
     if (birthDate === undefined) return setMessage({ text: t("session.badBirth"), ok: false });
     setBusy(true);
     try {
-      await updateProfile({ firstName: name.first.trim(), lastName: name.last.trim(), phone: phone.trim(), birthDate });
+      await updateProfile({ firstName: name.first.trim(), lastName: name.last.trim(), phone: phone.trim(), birthDate, marketingOptIn: promo });
       setMessage({ text: t("session.saved"), ok: true });
     } catch (e) {
       setMessage({ text: errorMessage(e), ok: false });
@@ -50,6 +52,10 @@ export default function DetailProfileScreen() {
       <Field label={t("form.email")} value={profile.email} editable={false} />
       <Field label={t("form.phone")} keyboardType="phone-pad" autoComplete="tel" value={phone} onChangeText={setPhone} />
       <BirthDateFields values={birth} onChange={(key, value) => setBirth((b) => ({ ...b, [key]: value }))} />
+      <View className="flex-row items-start gap-3">
+        <Checkbox value={promo} onValueChange={setPromo} color={promo ? "#141414" : undefined} />
+        <Text className="flex-1 text-sm text-muted">{t("form.promoOptIn")}</Text>
+      </View>
       <Button className="mt-2" label={busy ? t("session.working") : t("account.update")} disabled={busy} onPress={save} />
       {message && <Text className={`text-center text-xs ${message.ok ? "text-accent" : "text-danger"}`}>{message.text}</Text>}
       <ChangePassword />

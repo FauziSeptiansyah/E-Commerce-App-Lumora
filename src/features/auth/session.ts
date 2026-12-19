@@ -26,9 +26,9 @@ type Session = {
   expire: () => Promise<void>;
   restore: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (input: { email: string; password: string; firstName: string; lastName: string; phone: string; birthDate: string | null }) => Promise<void>;
+  signUp: (input: { email: string; password: string; firstName: string; lastName: string; phone: string; birthDate: string | null; marketingOptIn: boolean }) => Promise<void>;
   signOut: () => Promise<void>;
-  updateProfile: (input: { firstName: string; lastName: string; phone: string; birthDate: string | null }) => Promise<void>;
+  updateProfile: (input: { firstName: string; lastName: string; phone: string; birthDate: string | null; marketingOptIn: boolean }) => Promise<void>;
 };
 
 type TokenReply = { token: string; expiresAt: string };
@@ -63,7 +63,7 @@ export const useSession = create<Session>()((set, get) => {
       }
     },
     signIn: (email, password) => open("login", { email: email.trim(), password }),
-    signUp: (input) => open("register", { ...input, email: input.email.trim(), marketingOptIn: false }),
+    signUp: (input) => open("register", { ...input, email: input.email.trim() }),
     signOut: async () => {
       const { token } = get();
       await storage.clear();
