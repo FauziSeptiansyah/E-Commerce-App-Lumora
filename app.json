@@ -11,6 +11,8 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.lumora.app",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/icon-foreground.png",
         "backgroundColor": "#f4f2ee"
@@ -35,8 +37,26 @@
         }
       ],
       "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#141414"
+        }
+      ],
       "expo-image"
     ],
-    "backgroundColor": "#f4f2ee"
+    "backgroundColor": "#f4f2ee",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "45521a3d-67d4-402b-9d60-a61e0207fb4b"
+      }
+    },
+    "owner": "gibransatritama"
   }
 }

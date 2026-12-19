@@ -11,6 +11,7 @@ import 'react-native-reanimated';
 
 import { CatalogGate } from '@/components/layout/catalog-gate';
 import { SplashIntro } from '@/components/layout/splash-intro';
+import { PushBridge } from '@/features/push/push-bridge';
 import { I18nProvider } from '@/i18n';
 import "@/global.css";
 
@@ -43,6 +44,7 @@ export default function RootLayout() {
         {/* Error page */}
         <Stack.Screen name="+not-found" options={{ headerShown: true, title: "Not Found" }} />
       </Stack>
+      <PushBridge />
       </CatalogGate>
       <StatusBar style="dark" />
       <SplashIntro />

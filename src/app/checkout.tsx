@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Linking, Text } from "react-native";
+import { Text } from "react-native";
 
 import { Screen } from "@/components/layout/screen";
 import { Accordion } from "@/components/ui/accordion";
@@ -15,7 +15,9 @@ import { useAddresses } from "@/features/account/addresses-store";
 import { errorMessage, useSession } from "@/features/auth/session";
 import { LineItem } from "@/features/cart/line-item";
 import { priceLines, useCart } from "@/features/cart/store";
+import { useOrders } from "@/features/order/orders-store";
 import { VoucherForm } from "@/features/order/voucher-form";
+import { ChannelPicker, usePaymentChannels } from "@/features/payment/channels";
 import { useSignInTitle } from "@/features/auth/use-sign-in-title";
 import { useI18n } from "@/i18n";
 import { formatRupiah } from "@/lib/format";
@@ -31,10 +33,11 @@ export default function CheckoutScreen() {
   const { items, subtotal } = priceLines(lines);
 
   const [shippingMethods, setShippingMethods] = useState<C.ShippingMethod[]>([]);
-  const [paymentMethods, setPaymentMethods] = useState<C.PaymentMethod[]>([]);
+  const { channels, error: channelsError } = usePaymentChannels();
+  const place = useOrders((s) => s.place);
   const [pickedAddress, setAddressId] = useState("");
   const [shippingMethodId, setShippingMethodId] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("");
+  const [paymentChannel, setPaymentChannel] = useState("");
   const [voucherCode, setVoucherCode] = useState("");
   const [note, setNote] = useState("");
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -43,15 +46,13 @@ export default function CheckoutScreen() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  // Data pilihan: alamat, kurir, dan metode bayar dari backend.
+  // Data pilihan: alamat dan kurir dari backend.
   useEffect(() => {
     if (!token) return;
-    void Promise.all([load(), apiSend<C.ShippingMethod[]>("GET", "shipping-methods"), apiSend<C.PaymentMethod[]>("GET", "payment-methods")])
-      .then(([, shipping, payment]) => {
+    void Promise.all([load(), apiSend<C.ShippingMethod[]>("GET", "shipping-methods")])
+      .then(([, shipping]) => {
         setShippingMethods(shipping);
-        setPaymentMethods(payment);
         setShippingMethodId((current) => current || shipping[0]?.id || "");
-        setPaymentMethod((current) => current || payment[0]?.code || "");
       })
       .catch((e) => setError(errorMessage(e)));
   }, [token, load]);
@@ -65,7 +66,7 @@ export default function CheckoutScreen() {
       const variant = product.find((p) => p.id === i.productId)?.variants.find((v) => v.size === i.size);
       return { variantId: variant?.id ?? "", quantity: i.quantity };
     }),
-    addressId, shippingMethodId: methodId, voucherCode: voucherCode.trim(), paymentMethod, customerNote: note.trim() || null,
+    addressId, shippingMethodId: methodId, voucherCode: voucherCode.trim(), paymentChannel, customerNote: note.trim() || null,
   });
 
   const key = JSON.stringify([lines, addressId, shippingMethodId, voucherCode]);
@@ -126,10 +127,9 @@ export default function CheckoutScreen() {
   const placeOrder = async () => {
     setBusy(true);
     try {
-      const order = await apiSend<C.Order & { paymentPage?: { redirectUrl?: string } | null }>("POST", "me/orders", { token, body: toBody() });
+      const order = await place(toBody());
       useCart.setState({ lines: [] });
-      if (order.paymentPage?.redirectUrl) await Linking.openURL(order.paymentPage.redirectUrl).catch(() => undefined);
-      router.replace(`/order/detail-order?invoice=${order.orderNumber}`);
+      router.replace(`/order/detail-order?id=${order.id}`);
     } catch (e) {
       setError(errorMessage(e));
       setBusy(false);
@@ -146,10 +146,10 @@ export default function CheckoutScreen() {
       title={t("checkout.title")}
       footer={
         <>
-          {error ? <Text className="mb-2 text-center text-xs text-danger">{error}</Text> : null}
+          {error || channelsError ? <Text className="mb-2 text-center text-xs text-danger">{error || channelsError}</Text> : null}
           <Button
             label={busy ? t("session.placing") : `${t("checkout.placeOrder")} · ${quote ? formatRupiah(quote.grandTotal) : formatRupiah(subtotal)}`}
-            disabled={busy || !quote}
+            disabled={busy || !quote || !paymentChannel}
             onPress={placeOrder}
           />
         </>
@@ -177,7 +177,8 @@ export default function CheckoutScreen() {
           hint: status === "unavailable" ? t("session.shipUnavailable", { province }) : typeof status === "number" ? formatRupiah(status) : undefined,
         };
       })} />
-      <Choice label={t("session.paymentMethod")} value={paymentMethod} onChange={setPaymentMethod} options={paymentMethods.map((m) => ({ value: m.code, label: m.name }))} />
+      <Text className="mt-2 font-serif text-2xl text-ink">{t("session.paymentMethod")}</Text>
+      <ChannelPicker channels={channels} value={paymentChannel} onChange={setPaymentChannel} />
 
       <Card className="mt-2 gap-4">
         <Text className="font-serif text-2xl text-ink">{t("checkout.summary")}</Text>

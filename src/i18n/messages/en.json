@@ -220,7 +220,6 @@
       "closed": "Cancelled & returns"
     },
     "empty": "No orders with this status.",
-    "payDemo": "Payment is not available in this demo.",
     "trackingEmpty": {
       "awaitingPayment": "Awaiting payment. The tracking number appears once the order ships.",
       "packed": "Your order is being packed. The tracking number appears once it ships.",
@@ -385,5 +384,28 @@
       "in_progress": "In progress",
       "closed": "Closed"
     }
+  },
+  "payment": {
+    "choose": "Choose payment",
+    "qris": "QRIS",
+    "virtualAccount": "Virtual account",
+    "retail": "Convenience store",
+    "amount": "Amount due",
+    "expires": "Pay before {time}",
+    "vaNumber": "Virtual account number",
+    "billerCode": "Company code",
+    "billKey": "Bill key",
+    "paymentCode": "Payment code",
+    "copy": "Copy",
+    "copied": "Copied",
+    "check": "I have paid",
+    "change": "Change method",
+    "cancel": "Cancel",
+    "notYet": "Payment not received yet. The status updates automatically.",
+    "unavailable": "Payment is not available yet. Try again later.",
+    "howQris": "Open your banking or e-wallet app, choose QRIS, and scan the code above. If you pay from this phone, take a screenshot and upload it in the payment app.",
+    "howVa": "In mobile banking or at an ATM, choose transfer to {name}, enter the number above, and pay the exact amount.",
+    "howMandiri": "In Livin' by Mandiri or at an ATM, choose Pay > Multipayment, then enter the company code and the bill key.",
+    "howRetail": "Go to an {name} cashier, say you are paying a Midtrans bill, and show the code above."
   }
 }
