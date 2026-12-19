@@ -5,6 +5,7 @@ import { create } from "zustand";
 
 import type * as C from "@/types/contract";
 import { ApiError, apiSend, setUnauthorizedHandler } from "@/data/api";
+import { unregisterPush } from "@/features/push/push";
 
 const KEY = "lumora.token";
 
@@ -64,8 +65,11 @@ export const useSession = create<Session>()((set, get) => {
     signIn: (email, password) => open("login", { email: email.trim(), password }),
     signUp: (input) => open("register", { ...input, email: input.email.trim(), marketingOptIn: false }),
     signOut: async () => {
+      const { token } = get();
       await storage.clear();
       set({ token: null, profile: null });
+      // Tidak ditunggu: keluar harus tetap jalan walau server tidak bisa dihubungi.
+      if (token) void unregisterPush(token).catch(() => undefined);
     },
     updateProfile: async (input) => {
       const profile = await apiSend<C.Customer>("PATCH", "me", { token: get().token, body: input });

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "542696688854",
+    "project_id": "lumora-202612",
+    "storage_bucket": "lumora-202612.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:542696688854:android:78d2df7015e1739a3d0d77",
+        "android_client_info": {
+          "package_name": "com.lumora.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAuP-W2v4Q-Q2Qyc8OO0AEgBibIe73XqPM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

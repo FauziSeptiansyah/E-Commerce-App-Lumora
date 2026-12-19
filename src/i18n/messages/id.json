@@ -220,7 +220,6 @@
       "closed": "Batal & retur"
     },
     "empty": "Tidak ada pesanan dengan status ini.",
-    "payDemo": "Pembayaran belum tersedia di versi demo.",
     "trackingEmpty": {
       "awaitingPayment": "Menunggu pembayaran. Nomor resi muncul setelah pesanan dikirim.",
       "packed": "Pesanan sedang dikemas. Nomor resi muncul setelah pesanan dikirim.",
@@ -385,5 +384,28 @@
       "in_progress": "Diproses",
       "closed": "Selesai"
     }
+  },
+  "payment": {
+    "choose": "Pilih pembayaran",
+    "qris": "QRIS",
+    "virtualAccount": "Virtual account",
+    "retail": "Gerai",
+    "amount": "Total bayar",
+    "expires": "Bayar sebelum {time}",
+    "vaNumber": "Nomor virtual account",
+    "billerCode": "Kode perusahaan",
+    "billKey": "Kode bayar",
+    "paymentCode": "Kode pembayaran",
+    "copy": "Salin",
+    "copied": "Tersalin",
+    "check": "Saya sudah bayar",
+    "change": "Ganti metode",
+    "cancel": "Batal",
+    "notYet": "Pembayaran belum diterima. Status diperbarui otomatis.",
+    "unavailable": "Pembayaran belum tersedia. Coba lagi nanti.",
+    "howQris": "Buka aplikasi bank atau e-wallet, pilih bayar dengan QRIS, lalu pindai kode di atas. Bila membayar dari HP ini, ambil tangkapan layar dan unggah di aplikasi pembayaran.",
+    "howVa": "Buka mobile banking atau ATM, pilih transfer ke virtual account {name}, masukkan nomor di atas, lalu bayar sesuai total.",
+    "howMandiri": "Di Livin' by Mandiri atau ATM, pilih Bayar > Multipayment, masukkan kode perusahaan lalu kode bayar.",
+    "howRetail": "Datang ke kasir {name}, sebutkan pembayaran Midtrans, lalu tunjukkan kode di atas."
   }
 }
