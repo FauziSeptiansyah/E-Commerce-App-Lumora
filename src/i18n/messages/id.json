@@ -251,6 +251,7 @@
     "wrongCurrent": "Kata sandi saat ini salah."
   },
   "form": {
+    "promoOptIn": "Kirimi saya notifikasi flash sale, voucher, dan info promo",
     "firstName": "Nama depan",
     "lastName": "Nama belakang",
     "email": "Email",

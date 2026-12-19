@@ -14,6 +14,7 @@ export default function CreateAccountScreen() {
   const { t } = useI18n();
   const signUp = useSession((s) => s.signUp);
   const [agreed, setAgreed] = useState(false);
+  const [promo, setPromo] = useState(false);
   const [name, setName] = useState({ first: "", last: "" });
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -28,7 +29,7 @@ export default function CreateAccountScreen() {
     setBusy(true);
     setError("");
     try {
-      await signUp({ email, password, firstName: name.first.trim(), lastName: name.last.trim(), phone: phone.trim(), birthDate });
+      await signUp({ email, password, firstName: name.first.trim(), lastName: name.last.trim(), phone: phone.trim(), birthDate, marketingOptIn: promo });
       router.replace("/account");
     } catch (e) {
       setError(errorMessage(e));
@@ -48,6 +49,10 @@ export default function CreateAccountScreen() {
         <Text className="flex-1 text-sm text-muted">
           {t("auth.agree")} <Text className="underline">{t("auth.privacy")}</Text>
         </Text>
+      </View>
+      <View className="flex-row items-start gap-3">
+        <Checkbox value={promo} onValueChange={setPromo} color={promo ? "#141414" : undefined} />
+        <Text className="flex-1 text-sm text-muted">{t("form.promoOptIn")}</Text>
       </View>
       <Button label={busy ? t("session.working") : t("auth.signUp")} disabled={!agreed || busy || !email || !password || !name.first || !phone} onPress={submit} />
       {error ? <Text className="text-center text-xs text-danger">{error}</Text> : null}

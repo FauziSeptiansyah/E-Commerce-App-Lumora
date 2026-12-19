@@ -251,6 +251,7 @@
     "wrongCurrent": "The current password is wrong."
   },
   "form": {
+    "promoOptIn": "Send me flash sale, voucher and promo notifications",
     "firstName": "First name",
     "lastName": "Last name",
     "email": "Email",
