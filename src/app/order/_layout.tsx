@@ -11,7 +11,6 @@ export default function OrderLayout() {
     >
       <Stack.Screen name="list-order" />
       <Stack.Screen name="detail-order" />
-      <Stack.Screen name="payment" />
     </Stack>
   );
 }

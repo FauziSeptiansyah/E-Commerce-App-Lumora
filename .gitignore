@@ -10,6 +10,9 @@ web-build/
 expo-env.d.ts
 
 # Native
+# Dibuat ulang oleh `expo prebuild`
+/android
+/ios
 .kotlin/
 *.orig.*
 *.jks

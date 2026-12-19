@@ -28,6 +28,7 @@
     "hint": "Geser untuk menjelajah",
     "scrollDown": "Gulir ke bawah",
     "shopTitle": "Pilihan kami",
+    "sample": "Nama dan harga produk masih contoh.",
     "all": "Semua",
     "filter": "Saring produk",
     "journalTitle": "Pagi santai, garis tegas.",
@@ -54,6 +55,7 @@
     "title": "Semua Produk",
     "filter": "Filter",
     "featured": "Unggulan",
+    "showing": "Menampilkan {shown} dari {total} produk",
     "discountOff": "Diskon {percent}%",
     "all": "Semua",
     "category": "Kategori",
@@ -226,7 +228,6 @@
       "closed": "Batal & retur"
     },
     "empty": "Tidak ada pesanan dengan status ini.",
-    "payDemo": "Pembayaran belum tersedia di versi demo.",
     "trackingEmpty": {
       "awaitingPayment": "Menunggu pembayaran. Nomor resi muncul setelah pesanan dikirim.",
       "packed": "Pesanan sedang dikemas. Nomor resi muncul setelah pesanan dikirim.",
@@ -235,7 +236,8 @@
       "cancelled": "—",
       "returnRequested": "—",
       "refunded": "—"
-    }
+    },
+    "payDemo": "Pembayaran belum tersedia di versi demo."
   },
   "account": {
     "profile": "Akun",
@@ -263,6 +265,7 @@
     "promoText": "Notifikasi flash sale, voucher, dan kampanye. Kabar pesanan tetap dikirim."
   },
   "form": {
+    "promoOptIn": "Kirimi saya notifikasi flash sale, voucher, dan info promo",
     "firstName": "Nama depan",
     "lastName": "Nama belakang",
     "email": "Email",
@@ -398,28 +401,36 @@
       "closed": "Selesai"
     }
   },
-  "stores": {
-    "title": "Toko",
-    "hours": "Jam buka",
-    "weekdays": "Sen–Sab",
-    "sunday": "Minggu",
-    "directions": "Petunjuk arah",
-    "call": "Telepon"
-  },
   "payment": {
+    "choose": "Pilih pembayaran",
+    "qris": "QRIS",
+    "virtualAccount": "Virtual account",
+    "retail": "Gerai",
+    "amount": "Total bayar",
+    "expires": "Bayar sebelum {time}",
+    "vaNumber": "Nomor virtual account",
+    "billerCode": "Kode perusahaan",
+    "billKey": "Kode bayar",
+    "paymentCode": "Kode pembayaran",
+    "copy": "Salin",
+    "copied": "Tersalin",
+    "check": "Saya sudah bayar",
+    "change": "Ganti metode",
+    "cancel": "Batal",
+    "notYet": "Pembayaran belum diterima. Status diperbarui otomatis.",
+    "unavailable": "Pembayaran belum tersedia. Coba lagi nanti.",
+    "howQris": "Buka aplikasi bank atau e-wallet, pilih bayar dengan QRIS, lalu pindai kode di atas. Bila membayar dari HP ini, ambil tangkapan layar dan unggah di aplikasi pembayaran.",
+    "howVa": "Buka mobile banking atau ATM, pilih transfer ke virtual account {name}, masukkan nomor di atas, lalu bayar sesuai total.",
+    "howMandiri": "Di Livin' by Mandiri atau ATM, pilih Bayar > Multipayment, masukkan kode perusahaan lalu kode bayar.",
+    "howRetail": "Datang ke kasir {name}, sebutkan pembayaran Midtrans, lalu tunjukkan kode di atas.",
     "title": "Pembayaran",
     "payWithin": "Bayar dalam {time}",
     "expired": "Batas pembayaran sudah lewat.",
     "noInstruction": "Cara bayar belum tersedia. Pilih metode pembayaran.",
     "chooseMethod": "Pilih metode",
     "qrCode": "Kode QR",
-    "vaNumber": "Nomor virtual account",
-    "billerCode": "Kode perusahaan (biller)",
-    "billKey": "Kode pembayaran (bill key)",
-    "paymentCode": "Kode pembayaran",
     "copyHint": "Tekan lama nomor untuk menyalin.",
     "paid": "Saya sudah bayar",
-    "notYet": "Pembayaran belum kami terima. Bila sudah membayar, tunggu sebentar lalu coba lagi.",
     "changeMethod": "Ganti metode pembayaran",
     "useMethod": "Pakai metode ini",
     "channelUnavailable": "Metode ini sedang tidak tersedia. Pilih metode lain.",
@@ -435,5 +446,13 @@
       "virtual_account": "Buka aplikasi atau ATM bank Anda, pilih transfer ke virtual account, lalu masukkan nomor di atas. Nominal terisi otomatis.",
       "retail": "Tunjukkan kode pembayaran ke kasir gerai, lalu bayar sesuai nominal."
     }
+  },
+  "stores": {
+    "title": "Toko",
+    "hours": "Jam buka",
+    "weekdays": "Sen–Sab",
+    "sunday": "Minggu",
+    "directions": "Petunjuk arah",
+    "call": "Telepon"
   }
 }

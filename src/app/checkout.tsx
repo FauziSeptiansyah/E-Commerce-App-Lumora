@@ -7,7 +7,6 @@ import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, Rows } from "@/components/ui/card";
 import { Choice } from "@/components/ui/choice";
-import type { PaymentChannel } from "@/features/payment/types";
 import { Field } from "@/components/ui/field";
 import { product } from "@/data";
 import { apiSend } from "@/data/api";
@@ -16,7 +15,9 @@ import { useAddresses } from "@/features/account/addresses-store";
 import { errorMessage, useSession } from "@/features/auth/session";
 import { LineItem } from "@/features/cart/line-item";
 import { priceLines, useCart } from "@/features/cart/store";
+import { useOrders } from "@/features/order/orders-store";
 import { VoucherForm } from "@/features/order/voucher-form";
+import { ChannelPicker, usePaymentChannels } from "@/features/payment/channels";
 import { useSignInTitle } from "@/features/auth/use-sign-in-title";
 import { useI18n } from "@/i18n";
 import { formatRupiah } from "@/lib/format";
@@ -32,7 +33,8 @@ export default function CheckoutScreen() {
   const { items, subtotal } = priceLines(lines);
 
   const [shippingMethods, setShippingMethods] = useState<C.ShippingMethod[]>([]);
-  const [channels, setChannels] = useState<PaymentChannel[]>([]);
+  const { channels, error: channelsError } = usePaymentChannels();
+  const place = useOrders((s) => s.place);
   const [pickedAddress, setAddressId] = useState("");
   const [shippingMethodId, setShippingMethodId] = useState("");
   const [paymentChannel, setPaymentChannel] = useState("");
@@ -45,15 +47,13 @@ export default function CheckoutScreen() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  // Data pilihan: alamat, kurir, dan metode bayar dari backend.
+  // Data pilihan: alamat dan kurir dari backend.
   useEffect(() => {
     if (!token) return;
-    void Promise.all([load(), apiSend<C.ShippingMethod[]>("GET", "shipping-methods"), apiSend<PaymentChannel[]>("GET", "payment-channels")])
-      .then(([, shipping, payment]) => {
+    void Promise.all([load(), apiSend<C.ShippingMethod[]>("GET", "shipping-methods")])
+      .then(([, shipping]) => {
         setShippingMethods(shipping);
-        setChannels(payment);
         setShippingMethodId((current) => current || shipping[0]?.id || "");
-        setPaymentChannel((current) => current || payment[0]?.code || "");
       })
       .catch((e) => setError(errorMessage(e)));
   }, [token, load]);
@@ -128,10 +128,9 @@ export default function CheckoutScreen() {
   const placeOrder = async () => {
     setBusy(true);
     try {
-      const order = await apiSend<C.Order>("POST", "me/orders", { token, body: toBody() });
+      const order = await place(toBody());
       useCart.setState({ lines: [] });
-      // Pembayaran di layar milik Lumora; instruksi bisa kosong sesaat bila penyedia bayar lambat, layar itu memintanya lagi.
-      router.replace({ pathname: "/order/payment", params: { id: order.id } });
+      router.replace(`/order/detail-order?id=${order.id}`);
     } catch (e) {
       setError(errorMessage(e));
       setBusy(false);
@@ -148,10 +147,10 @@ export default function CheckoutScreen() {
       title={t("checkout.title")}
       footer={
         <>
-          {error ? <Text className="mb-2 text-center text-xs text-danger">{error}</Text> : null}
+          {error || channelsError ? <Text className="mb-2 text-center text-xs text-danger">{error || channelsError}</Text> : null}
           <Button
             label={busy ? t("session.placing") : `${t("checkout.placeOrder")} · ${quote ? formatRupiah(quote.grandTotal) : formatRupiah(subtotal)}`}
-            disabled={busy || !quote}
+            disabled={busy || !quote || !paymentChannel}
             onPress={placeOrder}
           />
         </>
@@ -179,7 +178,8 @@ export default function CheckoutScreen() {
           hint: status === "unavailable" ? t("session.shipUnavailable", { province }) : typeof status === "number" ? formatRupiah(status) : undefined,
         };
       })} />
-      <Choice label={t("session.paymentMethod")} value={paymentChannel} onChange={setPaymentChannel} options={channels.map((c) => ({ value: c.code, label: c.name, hint: t(`payment.type.${c.type}` as const) }))} />
+      <Text className="mt-2 font-serif text-2xl text-ink">{t("session.paymentMethod")}</Text>
+      <ChannelPicker channels={channels} value={paymentChannel} onChange={setPaymentChannel} />
 
       <Card className="mt-2 gap-4">
         <Text className="font-serif text-2xl text-ink">{t("checkout.summary")}</Text>

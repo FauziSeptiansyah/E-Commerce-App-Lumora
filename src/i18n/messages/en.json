@@ -28,6 +28,7 @@
     "hint": "Drag to explore",
     "scrollDown": "Scroll to discover",
     "shopTitle": "Shop the pieces",
+    "sample": "Sample product names and prices.",
     "all": "All",
     "filter": "Filter products",
     "journalTitle": "Slow mornings, sharp lines.",
@@ -54,6 +55,7 @@
     "title": "All Products",
     "filter": "Filter",
     "featured": "Featured",
+    "showing": "Showing {shown} of {total} products",
     "discountOff": "{percent}% OFF",
     "all": "All",
     "category": "Category",
@@ -226,7 +228,6 @@
       "closed": "Cancelled & returns"
     },
     "empty": "No orders with this status.",
-    "payDemo": "Payment is not available in this demo.",
     "trackingEmpty": {
       "awaitingPayment": "Awaiting payment. The tracking number appears once the order ships.",
       "packed": "Your order is being packed. The tracking number appears once it ships.",
@@ -235,7 +236,8 @@
       "cancelled": "—",
       "returnRequested": "—",
       "refunded": "—"
-    }
+    },
+    "payDemo": "Payment is not available in this demo."
   },
   "account": {
     "profile": "Account",
@@ -263,6 +265,7 @@
     "promoText": "Flash sale, voucher, and campaign notifications. Order updates are always sent."
   },
   "form": {
+    "promoOptIn": "Send me flash sale, voucher and promo notifications",
     "firstName": "First name",
     "lastName": "Last name",
     "email": "Email",
@@ -398,28 +401,36 @@
       "closed": "Closed"
     }
   },
-  "stores": {
-    "title": "Stores",
-    "hours": "Opening hours",
-    "weekdays": "Mon–Sat",
-    "sunday": "Sunday",
-    "directions": "Get directions",
-    "call": "Call"
-  },
   "payment": {
+    "choose": "Choose payment",
+    "qris": "QRIS",
+    "virtualAccount": "Virtual account",
+    "retail": "Convenience store",
+    "amount": "Amount due",
+    "expires": "Pay before {time}",
+    "vaNumber": "Virtual account number",
+    "billerCode": "Company code",
+    "billKey": "Bill key",
+    "paymentCode": "Payment code",
+    "copy": "Copy",
+    "copied": "Copied",
+    "check": "I have paid",
+    "change": "Change method",
+    "cancel": "Cancel",
+    "notYet": "Payment not received yet. The status updates automatically.",
+    "unavailable": "Payment is not available yet. Try again later.",
+    "howQris": "Open your banking or e-wallet app, choose QRIS, and scan the code above. If you pay from this phone, take a screenshot and upload it in the payment app.",
+    "howVa": "In mobile banking or at an ATM, choose transfer to {name}, enter the number above, and pay the exact amount.",
+    "howMandiri": "In Livin' by Mandiri or at an ATM, choose Pay > Multipayment, then enter the company code and the bill key.",
+    "howRetail": "Go to an {name} cashier, say you are paying a Midtrans bill, and show the code above.",
     "title": "Payment",
     "payWithin": "Pay within {time}",
     "expired": "The payment deadline has passed.",
     "noInstruction": "Payment instructions are not available yet. Choose a payment method.",
     "chooseMethod": "Choose method",
     "qrCode": "QR code",
-    "vaNumber": "Virtual account number",
-    "billerCode": "Biller code",
-    "billKey": "Bill key",
-    "paymentCode": "Payment code",
     "copyHint": "Long-press a number to copy it.",
     "paid": "I have paid",
-    "notYet": "We have not received your payment yet. If you have paid, wait a moment and try again.",
     "changeMethod": "Change payment method",
     "useMethod": "Use this method",
     "channelUnavailable": "This method is unavailable right now. Choose another.",
@@ -435,5 +446,13 @@
       "virtual_account": "Open your bank app or ATM, choose transfer to virtual account, and enter the number above. The amount fills in automatically.",
       "retail": "Show the payment code to the store cashier and pay the exact amount."
     }
+  },
+  "stores": {
+    "title": "Stores",
+    "hours": "Opening hours",
+    "weekdays": "Mon–Sat",
+    "sunday": "Sunday",
+    "directions": "Get directions",
+    "call": "Call"
   }
 }

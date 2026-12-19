@@ -22,6 +22,7 @@ Semua perubahan app mobile yang perlu diketahui, disusun menurut waktu catatan d
 | Waktu | Catatan |
 |---|---|
 | 2026-12-20 01:04 | [Notifikasi dari server, pembayaran VA/QRIS di dalam app, saklar promo, dan voucher yang bisa dipakai](2026-12-20_0104.md) |
+| 2026-12-19 21:37 | [Pembayaran Core API Midtrans dan push notification](2026-12-19_2137.md) |
 | 2026-12-18 18:33 | [Halaman Tentang, Toko, Kebijakan Privasi, dan Syarat & Ketentuan di app](2026-12-18_1833.md) |
 | 2026-12-18 18:24 | [App disamakan dengan web: filter produk baru, format harga, judul, akordeon, dan detail produk](2026-12-18_1824.md) |
 | 2026-12-18 17:27 | [Ubah kata sandi di Detail profil](2026-12-18_1727.md) |
