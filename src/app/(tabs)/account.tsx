@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { ChevronRight, CircleHelp, Gift, LogOut, MapPin, Package, User } from "lucide-react-native";
+import { ChevronRight, CircleHelp, FileText, Gift, Info, LogOut, MapPin, Package, Shield, Store, User } from "lucide-react-native";
 import { Text, TouchableOpacity, View } from "react-native";
 
 import { Screen } from "@/components/layout/screen";
@@ -21,6 +21,13 @@ export default function AccountScreen() {
     { label: t("account.help"), Icon: CircleHelp, onPress: () => router.push("/profile/support") },
   ];
 
+  const info = [
+    { label: t("account.about"), Icon: Info, onPress: () => router.push("/page-content?slug=about") },
+    { label: t("stores.title"), Icon: Store, onPress: () => router.push("/stores") },
+    { label: t("account.privacy"), Icon: Shield, onPress: () => router.push("/page-content?slug=privacy-policy") },
+    { label: t("account.terms"), Icon: FileText, onPress: () => router.push("/page-content?slug=terms-of-service") },
+  ];
+
   return (
     <Screen tab title={t("account.profile")} right={<LanguageSwitcher />}>
       <View className="gap-1 py-2">
@@ -37,6 +44,16 @@ export default function AccountScreen() {
 
       <Card className="py-0">
         {links.map(({ label, Icon, onPress }, index) => (
+          <TouchableOpacity key={label} className={`flex-row items-center gap-3 py-4 ${index ? "border-t border-line" : ""}`} onPress={onPress}>
+            <Icon size={18} color="#141414" />
+            <Text className="flex-1 text-sm text-ink">{label}</Text>
+            <ChevronRight size={18} color="#6f6a62" />
+          </TouchableOpacity>
+        ))}
+      </Card>
+
+      <Card className="py-0">
+        {info.map(({ label, Icon, onPress }, index) => (
           <TouchableOpacity key={label} className={`flex-row items-center gap-3 py-4 ${index ? "border-t border-line" : ""}`} onPress={onPress}>
             <Icon size={18} color="#141414" />
             <Text className="flex-1 text-sm text-ink">{label}</Text>

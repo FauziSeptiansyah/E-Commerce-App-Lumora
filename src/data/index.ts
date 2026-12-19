@@ -19,6 +19,8 @@ export type Product = {
   discount: number;
   stock: number;
   weight: number;
+  /** ISO; dipakai untuk urutan Terbaru dan Terlama. */
+  createdAt: string;
   color: string;
   size: string;
   sizes: string[];
@@ -38,15 +40,18 @@ export const product: Product[] = [];
 export const heroSlides: { productId: number; model: ImageSourcePropType; tint: string }[] = [];
 export const collections: { id: number; title: string; image: ImageSourcePropType }[] = [];
 export const campaigns: { id: number; title: string; image: ImageSourcePropType }[] = [];
-export const stores: { id: number; name: string; address: string; image: ImageSourcePropType }[] = [];
+export const stores: { id: number; name: string; venue: string; address: string; phone: string; hours: { days: string; open: string; close: string }[]; image: ImageSourcePropType }[] = [];
 export const ticker: { id: string; en: string }[] = [];
 export const sizeGuide: { size: string; chest: number; length: number }[] = [];
 export const banners = {} as Record<"journal" | "menswear" | "womenswear" | "quote" | "join", ImageSourcePropType>;
 
+/** Kontak toko dari /v1/settings (sama dengan yang dipakai web). */
+export const site = { phone: "", whatsapp: "" };
+
 const replace = <T,>(target: T[], rows: T[]) => void target.splice(0, target.length, ...rows);
 
 export async function loadCatalog() {
-  const [products, categories, hero, editorials, storeRows, bannerRows, tickerRows, sizeRows, media] = await Promise.all([
+  const [products, categories, hero, editorials, storeRows, bannerRows, tickerRows, sizeRows, media, settings] = await Promise.all([
     apiGet<ApiProduct[]>("products?limit=200"),
     apiGet<C.Category[]>("categories"),
     apiGet<C.HeroSlide[]>("hero-slides?channel=app"),
@@ -56,7 +61,10 @@ export async function loadCatalog() {
     apiGet<C.TickerMessage[]>("ticker-messages"),
     apiGet<C.SizeGuide[]>("size-guides"),
     mediaIndex(),
+    apiGet<C.StoreSettings>("settings"),
   ]);
+  site.phone = settings.phone;
+  site.whatsapp = settings.whatsapp;
   const img = (path: string | null) => toImage(media, path);
 
   const byId = new Map(categories.map((c) => [c.id, c]));
@@ -77,7 +85,7 @@ export async function loadCatalog() {
       image: img(p.imagePrimary), image2: img(p.imageHover ?? p.imagePrimary),
       price: p.price, discount: p.effectiveDiscountPercent,
       stock: p.variants.reduce((sum, v) => sum + Math.max(0, v.available), 0),
-      weight: p.weightGram, color: p.color, size: sizes[0] as string, sizes: sizes as string[], sku: p.sku, description: p.description, variants: p.variants.map((v) => ({ id: v.id, size: v.size })),
+      weight: p.weightGram, createdAt: p.createdAt, color: p.color, size: sizes[0] as string, sizes: sizes as string[], sku: p.sku, description: p.description, variants: p.variants.map((v) => ({ id: v.id, size: v.size })),
     };
   }));
   replace(heroSlides, hero.filter((s) => numericId.has(s.productId)).map((s) => ({ productId: numericId.get(s.productId)!, model: img(s.modelImage), tint: s.tint })));
@@ -85,7 +93,7 @@ export async function loadCatalog() {
   // Di app, "collections" adalah lookbook (editorial bertipe lookbook).
   replace(collections, editorial("lookbook"));
   replace(campaigns, editorial("campaign"));
-  replace(stores, storeRows.map((s, i) => ({ id: i + 1, name: s.name, address: s.address, image: img(s.image) })));
+  replace(stores, storeRows.map((s, i) => ({ id: i + 1, name: s.name, venue: s.venue, address: s.address, phone: s.phone, hours: s.openingHours, image: img(s.image) })));
   replace(ticker, tickerRows.sort((a, b) => a.sortOrder - b.sortOrder).map((m) => m.text));
   replace(sizeGuide, sizeRows.filter((g) => !g.categoryId).map((g) => ({ size: g.size, chest: g.chestCm, length: g.lengthCm })));
   for (const b of bannerRows) banners[b.placement.replace("home_", "") as keyof typeof banners] = img(b.image);

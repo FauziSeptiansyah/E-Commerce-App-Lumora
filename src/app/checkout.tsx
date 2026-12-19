@@ -1,12 +1,13 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Linking, Text } from "react-native";
+import { Text } from "react-native";
 
 import { Screen } from "@/components/layout/screen";
 import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, Rows } from "@/components/ui/card";
 import { Choice } from "@/components/ui/choice";
+import type { PaymentChannel } from "@/features/payment/types";
 import { Field } from "@/components/ui/field";
 import { product } from "@/data";
 import { apiSend } from "@/data/api";
@@ -31,11 +32,12 @@ export default function CheckoutScreen() {
   const { items, subtotal } = priceLines(lines);
 
   const [shippingMethods, setShippingMethods] = useState<C.ShippingMethod[]>([]);
-  const [paymentMethods, setPaymentMethods] = useState<C.PaymentMethod[]>([]);
+  const [channels, setChannels] = useState<PaymentChannel[]>([]);
   const [pickedAddress, setAddressId] = useState("");
   const [shippingMethodId, setShippingMethodId] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("");
-  const [voucherCode, setVoucherCode] = useState("");
+  const [paymentChannel, setPaymentChannel] = useState("");
+  const { voucher } = useLocalSearchParams<{ voucher?: string }>();
+  const [voucherCode, setVoucherCode] = useState(voucher ?? "");
   const [note, setNote] = useState("");
   const [quote, setQuote] = useState<Quote | null>(null);
   // Ongkir tiap layanan untuk alamat dan isi keranjang sekarang; "unavailable" bila kurir tidak melayani provinsi itu.
@@ -46,12 +48,12 @@ export default function CheckoutScreen() {
   // Data pilihan: alamat, kurir, dan metode bayar dari backend.
   useEffect(() => {
     if (!token) return;
-    void Promise.all([load(), apiSend<C.ShippingMethod[]>("GET", "shipping-methods"), apiSend<C.PaymentMethod[]>("GET", "payment-methods")])
+    void Promise.all([load(), apiSend<C.ShippingMethod[]>("GET", "shipping-methods"), apiSend<PaymentChannel[]>("GET", "payment-channels")])
       .then(([, shipping, payment]) => {
         setShippingMethods(shipping);
-        setPaymentMethods(payment);
+        setChannels(payment);
         setShippingMethodId((current) => current || shipping[0]?.id || "");
-        setPaymentMethod((current) => current || payment[0]?.code || "");
+        setPaymentChannel((current) => current || payment[0]?.code || "");
       })
       .catch((e) => setError(errorMessage(e)));
   }, [token, load]);
@@ -65,7 +67,7 @@ export default function CheckoutScreen() {
       const variant = product.find((p) => p.id === i.productId)?.variants.find((v) => v.size === i.size);
       return { variantId: variant?.id ?? "", quantity: i.quantity };
     }),
-    addressId, shippingMethodId: methodId, voucherCode: voucherCode.trim(), paymentMethod, customerNote: note.trim() || null,
+    addressId, shippingMethodId: methodId, voucherCode: voucherCode.trim(), paymentChannel, customerNote: note.trim() || null,
   });
 
   const key = JSON.stringify([lines, addressId, shippingMethodId, voucherCode]);
@@ -126,10 +128,10 @@ export default function CheckoutScreen() {
   const placeOrder = async () => {
     setBusy(true);
     try {
-      const order = await apiSend<C.Order & { paymentPage?: { redirectUrl?: string } | null }>("POST", "me/orders", { token, body: toBody() });
+      const order = await apiSend<C.Order>("POST", "me/orders", { token, body: toBody() });
       useCart.setState({ lines: [] });
-      if (order.paymentPage?.redirectUrl) await Linking.openURL(order.paymentPage.redirectUrl).catch(() => undefined);
-      router.replace(`/order/detail-order?invoice=${order.orderNumber}`);
+      // Pembayaran di layar milik Lumora; instruksi bisa kosong sesaat bila penyedia bayar lambat, layar itu memintanya lagi.
+      router.replace({ pathname: "/order/payment", params: { id: order.id } });
     } catch (e) {
       setError(errorMessage(e));
       setBusy(false);
@@ -177,14 +179,14 @@ export default function CheckoutScreen() {
           hint: status === "unavailable" ? t("session.shipUnavailable", { province }) : typeof status === "number" ? formatRupiah(status) : undefined,
         };
       })} />
-      <Choice label={t("session.paymentMethod")} value={paymentMethod} onChange={setPaymentMethod} options={paymentMethods.map((m) => ({ value: m.code, label: m.name }))} />
+      <Choice label={t("session.paymentMethod")} value={paymentChannel} onChange={setPaymentChannel} options={channels.map((c) => ({ value: c.code, label: c.name, hint: t(`payment.type.${c.type}` as const) }))} />
 
       <Card className="mt-2 gap-4">
         <Text className="font-serif text-2xl text-ink">{t("checkout.summary")}</Text>
         {items.map((item) => (
           <LineItem key={`${item.productId}-${item.size}`} item={item} />
         ))}
-        <VoucherForm onApply={setVoucherCode} message={voucherCode ? (error || t("session.voucherApplied")) : undefined} />
+        <VoucherForm initialCode={voucher} onApply={setVoucherCode} message={voucherCode ? (error || t("session.voucherApplied")) : undefined} />
         <Rows
           rows={[
             [t("checkout.subtotal"), formatRupiah(quote?.itemsSubtotal ?? subtotal)],

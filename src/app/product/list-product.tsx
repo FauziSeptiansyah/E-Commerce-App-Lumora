@@ -1,105 +1,111 @@
 import { useState } from "react";
-import { ArrowUpDown, Check, ChevronDown } from "lucide-react-native";
+import { Check, ChevronDown } from "lucide-react-native";
 import { Modal, Pressable, Text, TouchableOpacity, View } from "react-native";
 
 import { Screen } from "@/components/layout/screen";
 import { EmptyState } from "@/components/ui/card";
-import { product } from "@/data";
+import { product, type Product } from "@/data";
 import { ProductGrid } from "@/features/catalog/product-card";
 import { useI18n } from "@/i18n";
 import { finalPrice } from "@/lib/pricing";
 
+// Kategori sebagai kontrol segmen, stok sebagai chip, urutan lewat lembar bawah. Web memakai desain yang sama.
 const categories = ["all", "men", "women"] as const;
-const sorts = ["featured", "priceAsc", "priceDesc", "nameAsc"] as const;
+const sorts = ["featured", "nameAsc", "nameDesc", "priceAsc", "priceDesc", "oldest", "newest"] as const;
+type Category = (typeof categories)[number];
+type Sort = (typeof sorts)[number];
 
-/** Kategori sebagai tab sama lebar dengan garis bawah pada yang aktif. */
-function CategoryTabs({ value, label, onChange }: {
-  value: (typeof categories)[number];
-  label: (option: (typeof categories)[number]) => string;
-  onChange: (option: (typeof categories)[number]) => void;
-}) {
+const comparators: Record<Sort, (a: Product, b: Product) => number> = {
+  featured: () => 0,
+  nameAsc: (a, b) => a.name.localeCompare(b.name),
+  nameDesc: (a, b) => b.name.localeCompare(a.name),
+  priceAsc: (a, b) => finalPrice(a) - finalPrice(b),
+  priceDesc: (a, b) => finalPrice(b) - finalPrice(a),
+  oldest: (a, b) => a.createdAt.localeCompare(b.createdAt),
+  newest: (a, b) => b.createdAt.localeCompare(a.createdAt),
+};
+
+/** Lembar yang naik dari bawah layar. */
+function Sheet({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: React.ReactNode }) {
   return (
-    <View className="flex-row border-b border-line">
-      {categories.map((option) => {
-        const active = option === value;
-        return (
-          <TouchableOpacity
-            key={option}
-            className={`h-11 flex-1 items-center justify-center border-b-2 ${active ? "border-ink" : "border-transparent"}`}
-            onPress={() => onChange(option)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: active }}
-          >
-            <Text className={`text-xs font-semibold uppercase tracking-widest ${active ? "text-ink" : "text-muted"}`}>{label(option)}</Text>
-          </TouchableOpacity>
-        );
-      })}
-    </View>
+    <Modal visible={open} transparent animationType="none" onRequestClose={onClose}>
+      <Pressable className="flex-1 justify-end bg-black/40" onPress={onClose}>
+        <Pressable className="rounded-t-3xl bg-canvas px-5 pb-8 pt-5" onPress={() => undefined}>
+          <Text className="mb-2 font-serif text-2xl text-ink">{title}</Text>
+          {children}
+        </Pressable>
+      </Pressable>
+    </Modal>
   );
 }
 
-/** Urutan dipilih lewat lembar di bawah layar, jadi tidak ada deretan tombol yang terpotong. */
-function SortButton({ value, label, title, onChange }: {
-  value: (typeof sorts)[number];
-  label: (option: (typeof sorts)[number]) => string;
-  title: string;
-  onChange: (option: (typeof sorts)[number]) => void;
-}) {
-  const [open, setOpen] = useState(false);
+function Option({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   return (
-    <>
-      <TouchableOpacity
-        className="h-9 flex-row items-center gap-1.5 rounded-full border border-line px-3"
-        onPress={() => setOpen(true)}
-        accessibilityRole="button"
-        accessibilityLabel={title}
-      >
-        <ArrowUpDown size={14} color="#141414" />
-        <Text className="text-xs font-semibold text-ink" numberOfLines={1}>{label(value)}</Text>
-        <ChevronDown size={14} color="#6f6a62" />
-      </TouchableOpacity>
-
-      <Modal visible={open} transparent animationType="none" onRequestClose={() => setOpen(false)}>
-        <Pressable className="flex-1 justify-end bg-black/40" onPress={() => setOpen(false)}>
-          <Pressable className="rounded-t-3xl bg-canvas px-5 pb-8 pt-5" onPress={() => undefined}>
-            <Text className="mb-2 font-serif text-2xl text-ink">{title}</Text>
-            {sorts.map((option) => (
-              <TouchableOpacity
-                key={option}
-                className="h-14 flex-row items-center justify-between border-t border-line"
-                onPress={() => { onChange(option); setOpen(false); }}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: option === value }}
-              >
-                <Text className={`text-base ${option === value ? "font-semibold text-ink" : "text-ink"}`}>{label(option)}</Text>
-                {option === value && <Check size={20} color="#141414" />}
-              </TouchableOpacity>
-            ))}
-          </Pressable>
-        </Pressable>
-      </Modal>
-    </>
+    <TouchableOpacity className="h-14 flex-row items-center justify-between border-t border-line" onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected }}>
+      <Text className={`text-base ${selected ? "font-semibold text-ink" : "text-ink"}`}>{label}</Text>
+      {selected && <Check size={20} color="#141414" />}
+    </TouchableOpacity>
   );
 }
 
 export function ProductList({ tab }: { tab?: boolean }) {
   const { t } = useI18n();
-  const [category, setCategory] = useState<(typeof categories)[number]>("all");
-  const [sort, setSort] = useState<(typeof sorts)[number]>("featured");
+  const [category, setCategory] = useState<Category>("all");
+  const [inStock, setInStock] = useState(false);
+  const [sort, setSort] = useState<Sort>("featured");
+  const [sortOpen, setSortOpen] = useState(false);
 
-  const items = product.filter((item) => category === "all" || item.category === category);
-  if (sort === "priceAsc") items.sort((a, b) => finalPrice(a) - finalPrice(b));
-  if (sort === "priceDesc") items.sort((a, b) => finalPrice(b) - finalPrice(a));
-  if (sort === "nameAsc") items.sort((a, b) => a.name.localeCompare(b.name));
+  const items = product.filter((item) => (category === "all" || item.category === category) && (!inStock || item.stock > 0)).sort(comparators[sort]);
+  const categoryLabel = (key: Category) => (key === "all" ? t("catalog.all") : t(`nav.${key}`));
 
   return (
     <Screen tab={tab} title={t("catalog.title")}>
-      <CategoryTabs value={category} onChange={setCategory} label={(key) => (key === "all" ? t("catalog.all") : t(`nav.${key}`))} />
-      <View className="flex-row items-center justify-between gap-3">
-        <Text className="flex-1 text-xs text-muted">{t("catalog.showing", { shown: items.length, total: product.length })}</Text>
-        <SortButton value={sort} onChange={setSort} title={t("catalog.sortBy")} label={(key) => t(`catalog.sort.${key}`)} />
+      <View className="flex-row gap-1 rounded-full border border-line bg-surface p-1" accessibilityRole="tablist">
+        {categories.map((key) => {
+          const active = key === category;
+          return (
+            <TouchableOpacity
+              key={key}
+              className={`h-10 flex-1 items-center justify-center rounded-full ${active ? "bg-ink" : ""}`}
+              onPress={() => setCategory(key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+            >
+              <Text className={`text-xs font-semibold uppercase tracking-widest ${active ? "text-canvas" : "text-muted"}`}>{categoryLabel(key)}</Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
+
+      <View className="flex-row items-center gap-2">
+        <TouchableOpacity
+          className={`h-11 flex-row items-center gap-2 rounded-full border px-4 ${inStock ? "border-ink bg-ink" : "border-line bg-surface"}`}
+          onPress={() => setInStock((v) => !v)}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: inStock }}
+        >
+          {inStock && <Check size={16} color="#f4f2ee" />}
+          <Text className={`text-sm ${inStock ? "text-canvas" : "text-ink"}`}>{t("catalog.inStockOnly")}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          className="h-11 flex-1 flex-row items-center justify-between rounded-full border border-line bg-surface px-4"
+          onPress={() => setSortOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel={t("catalog.sortBy")}
+        >
+          <Text className="text-sm text-ink" numberOfLines={1}>{t(`catalog.sort.${sort}`)}</Text>
+          <ChevronDown size={18} color="#141414" />
+        </TouchableOpacity>
+      </View>
+      <Text className="text-xs text-muted">{t("catalog.count", { count: items.length })}</Text>
+
       {items.length === 0 ? <EmptyState title={t("catalog.empty")} /> : <ProductGrid items={items} />}
+
+      <Sheet open={sortOpen} title={t("catalog.sortBy")} onClose={() => setSortOpen(false)}>
+        {sorts.map((key) => (
+          <Option key={key} label={t(`catalog.sort.${key}`)} selected={key === sort} onPress={() => { setSort(key); setSortOpen(false); }} />
+        ))}
+      </Sheet>
     </Screen>
   );
 }

@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight } from "lucide-react-native";
+import { Minus, Plus } from "lucide-react-native";
 import { useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 
@@ -9,7 +9,7 @@ export function Accordion({ items }: { items: { title: string; content: string }
     <View>
       {items.map((item, index) => {
         const open = index === openIndex;
-        const Chevron = open ? ChevronDown : ChevronRight;
+        const Icon = open ? Minus : Plus;
 
         return (
           <View key={item.title} className="border-b border-line">
@@ -20,7 +20,7 @@ export function Accordion({ items }: { items: { title: string; content: string }
               accessibilityState={{ expanded: open }}
             >
               <Text className="text-sm font-semibold text-ink">{item.title}</Text>
-              <Chevron size={20} color="#141414" strokeWidth={1.25} />
+              <Icon size={20} color="#141414" strokeWidth={1.25} />
             </TouchableOpacity>
             {open && <Text className="pb-4 text-sm leading-6 text-muted">{item.content}</Text>}
           </View>

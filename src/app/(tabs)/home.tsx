@@ -53,7 +53,6 @@ export default function HomeScreen() {
             ))}
           </View>
           <ProductGrid items={shown} />
-          <Text className="mt-6 text-xs text-muted">{t("home.sample")}</Text>
         </View>
 
         <Text className="px-6 pb-14 text-center font-serif text-3xl text-ink">{t("home.manifesto")}</Text>

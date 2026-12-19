@@ -6,9 +6,9 @@ import { Field } from "@/components/ui/field";
 import { useI18n } from "@/i18n";
 
 /** Kolom kode voucher di checkout; kode diperiksa server lewat quote. */
-export function VoucherForm({ onApply, message }: { onApply: (code: string) => void; message?: string }) {
+export function VoucherForm({ onApply, message, initialCode = "" }: { onApply: (code: string) => void; message?: string; initialCode?: string }) {
   const { t } = useI18n();
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(initialCode);
 
   return (
     <View className="gap-2">

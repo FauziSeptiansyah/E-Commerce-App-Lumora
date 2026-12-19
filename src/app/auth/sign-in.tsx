@@ -36,11 +36,11 @@ export default function SignInScreen() {
     <AuthScreen title={t("auth.signIn")} text={reset === "1" ? t("auth.resetDone") : expired ? t("session.expired") : t("auth.signInText")}>
       <Field label={t("form.email")} keyboardType="email-address" autoCapitalize="none" autoComplete="email" value={email} onChangeText={setEmail} />
       <Field label={t("form.password")} secureTextEntry autoComplete="current-password" value={password} onChangeText={setPassword} />
-      <TouchableOpacity className="self-end" onPress={() => router.push("/auth/forgot-pass")}>
-        <Text className="text-xs text-ink underline">{t("auth.forgot")}</Text>
-      </TouchableOpacity>
       <Button label={busy ? t("session.working") : t("auth.signIn")} disabled={busy || !email || !password} onPress={submit} />
       {error ? <Text className="text-center text-xs text-danger">{error}</Text> : null}
+      <TouchableOpacity className="self-start" onPress={() => router.push("/auth/forgot-pass")}>
+        <Text className="text-sm text-ink underline">{t("auth.forgot")}</Text>
+      </TouchableOpacity>
 
       <View className="mt-4 items-center gap-3 border-t border-line pt-6">
         <Text className="font-serif text-2xl text-ink">{t("auth.newUser")}</Text>

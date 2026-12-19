@@ -10,6 +10,8 @@ import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
 import { CatalogGate } from '@/components/layout/catalog-gate';
+import { NotificationSync } from '@/features/notifications/sync';
+import { PushSync } from '@/features/notifications/push';
 import { SplashIntro } from '@/components/layout/splash-intro';
 import { I18nProvider } from '@/i18n';
 import "@/global.css";
@@ -31,6 +33,8 @@ export default function RootLayout() {
     <I18nProvider>
     <ThemeProvider value={theme}>
       <CatalogGate>
+      <NotificationSync />
+      <PushSync />
       <Stack screenOptions={{ headerShown: false, animation: "none" }}>
         {/* Tabs utama */}
         <Stack.Screen name="(tabs)" />

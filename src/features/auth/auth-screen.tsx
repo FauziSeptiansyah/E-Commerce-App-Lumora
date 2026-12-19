@@ -8,7 +8,7 @@ export function AuthScreen({ title, text, children }: { title: string; text?: st
     <Screen title="" right={<View />}>
       <View className="items-center gap-3 py-6">
         <Text className="font-brand text-xl tracking-[6px] text-ink">LUMORA</Text>
-        <Text className="text-center font-serif text-3xl text-ink">{title}</Text>
+        <Text className="text-center font-serif text-3xl uppercase text-ink">{title}</Text>
         {text && <Text className="text-center text-sm text-muted">{text}</Text>}
       </View>
       {children}

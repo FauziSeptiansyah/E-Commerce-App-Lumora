@@ -1,6 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Linking } from "react-native";
 import { Text } from "react-native";
 
 import { Screen } from "@/components/layout/screen";
@@ -20,12 +19,12 @@ import { formatDate, formatRupiah } from "@/lib/format";
 export default function DetailOrderScreen() {
   const { t, locale } = useI18n();
   const signInTitle = useSignInTitle();
-  const { invoice } = useLocalSearchParams<{ invoice?: string }>();
+  const { invoice, id } = useLocalSearchParams<{ invoice?: string; id?: string }>();
   const token = useSession((s) => s.token);
   const { orders, load } = useOrders();
   useEffect(() => { if (orders.length === 0) void load(); }, [orders.length, load, token]);
   const [reviewed, setReviewed] = useState<string[]>([]);
-  const order = orders.find((item) => item.invoice === invoice) ?? orders[0];
+  const order = orders.find((item) => (id ? item.id === id : item.invoice === invoice)) ?? orders[0];
   const completed = order?.status === "completed";
   useEffect(() => {
     if (!token || !completed) return;
@@ -84,14 +83,7 @@ export default function DetailOrderScreen() {
         />
       </Card>
       {order.status === "awaitingPayment" && (
-        order.paymentUrl ? (
-          <Button label={t("order.pay")} onPress={() => void Linking.openURL(order.paymentUrl!)} />
-        ) : (
-          <>
-            <Button label={t("order.pay")} disabled />
-            <Text className="text-center text-xs text-muted">{t("order.payDemo")}</Text>
-          </>
-        )
+        <Button label={t("order.pay")} onPress={() => router.push({ pathname: "/order/payment", params: { id: order.id } })} />
       )}
     </Screen>
   );

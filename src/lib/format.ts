@@ -1,6 +1,6 @@
 import type { Locale } from "@/i18n";
 
-export const formatRupiah = (amount: number) => `Rp. ${amount.toLocaleString("id-ID")}`;
+export const formatRupiah = (amount: number) => `Rp\u00A0${amount.toLocaleString("id-ID")}`;
 
 const tags: Record<Locale, string> = { id: "id-ID", en: "en-GB" };
 

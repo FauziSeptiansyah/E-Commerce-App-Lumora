@@ -39,7 +39,7 @@ export function toImage(index: Map<string, MediaAsset>, path: string | null | un
 }
 
 /** Panggilan atas nama pelanggan (/v1/me/*) dan tulis (POST/PUT/PATCH/DELETE). `token` kosong = tanpa login. */
-export async function apiSend<T = unknown>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, options: { token?: string | null; body?: unknown } = {}): Promise<T> {
+export async function apiSend<T = unknown>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, options: { token?: string | null; body?: unknown; /** Kembalikan seluruh badan jawaban (mis. data + total + unread), bukan hanya `data`. */ raw?: boolean } = {}): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${API_URL}/v1/${path}`, {
@@ -58,5 +58,5 @@ export async function apiSend<T = unknown>(method: "GET" | "POST" | "PUT" | "PAT
   // Token ditolak: sesi habis atau akun dinonaktifkan. Percobaan masuk (tanpa token) tidak termasuk.
   if (response.status === 401 && options.token) onUnauthorized?.();
   if (!response.ok) throw new ApiError(body?.error?.message ?? `API menjawab ${response.status}.`, response.status);
-  return body?.data as T;
+  return (options.raw ? body : body?.data) as T;
 }

@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { Text } from "react-native";
+import { Switch, Text, View } from "react-native";
 
 import { Screen } from "@/components/layout/screen";
 import { Button } from "@/components/ui/button";
@@ -50,6 +50,17 @@ export default function DetailProfileScreen() {
       <Field label={t("form.email")} value={profile.email} editable={false} />
       <Field label={t("form.phone")} keyboardType="phone-pad" autoComplete="tel" value={phone} onChangeText={setPhone} />
       <BirthDateFields values={birth} onChange={(key, value) => setBirth((b) => ({ ...b, [key]: value }))} />
+      <View className="flex-row items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-4">
+        <View className="flex-1">
+          <Text className="text-sm font-semibold text-ink">{t("account.promoTitle")}</Text>
+          <Text className="text-xs text-muted">{t("account.promoText")}</Text>
+        </View>
+        <Switch
+          value={profile.marketingOptIn}
+          onValueChange={(value) => void updateProfile({ marketingOptIn: value }).catch((e) => setMessage({ text: errorMessage(e), ok: false }))}
+          trackColor={{ true: "#141414" }}
+        />
+      </View>
       <Button className="mt-2" label={busy ? t("session.working") : t("account.update")} disabled={busy} onPress={save} />
       {message && <Text className={`text-center text-xs ${message.ok ? "text-accent" : "text-danger"}`}>{message.text}</Text>}
       <ChangePassword />

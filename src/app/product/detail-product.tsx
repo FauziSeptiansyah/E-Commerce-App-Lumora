@@ -1,16 +1,16 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { ArrowLeft, Heart, ShoppingBag } from "lucide-react-native";
+import { ArrowLeft, Check, Heart, MessageCircle, Phone, ShoppingBag } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import { Linking, ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Photo } from "@/components/ui/photo";
-import { product, sizeGuide, type Product } from "@/data";
+import { product, site, sizeGuide, type Product } from "@/data";
 import { apiSend } from "@/data/api";
 import { Price } from "@/features/catalog/price";
-import { ProductCard } from "@/features/catalog/product-card";
+import { ProductGrid } from "@/features/catalog/product-card";
 import { useCart } from "@/features/cart/store";
 import { useWishlist } from "@/features/wishlist/store";
 import { useI18n } from "@/i18n";
@@ -108,7 +108,25 @@ function Detail({ item }: { item: Product }) {
             </View>
           </View>
 
-          <Text className="text-xs text-muted">{t("product.freeDelivery")} · #{item.sku}</Text>
+          <View className="gap-3">
+            <View className="flex-row items-center gap-3">
+              <Check size={16} color="#141414" />
+              <Text className="flex-1 text-sm text-muted">{t("product.freeDelivery")}</Text>
+            </View>
+            {site.phone ? (
+              <TouchableOpacity className="flex-row items-center gap-3" onPress={() => void Linking.openURL(`tel:${site.phone.replaceAll(" ", "")}`)} accessibilityRole="link">
+                <Phone size={16} color="#141414" />
+                <Text className="flex-1 text-sm text-muted">{t("product.call")}</Text>
+              </TouchableOpacity>
+            ) : null}
+            {site.whatsapp ? (
+              <TouchableOpacity className="flex-row items-center gap-3" onPress={() => void Linking.openURL(`https://wa.me/${site.whatsapp}`)} accessibilityRole="link">
+                <MessageCircle size={16} color="#141414" />
+                <Text className="flex-1 text-sm text-muted">{t("product.whatsapp")}</Text>
+              </TouchableOpacity>
+            ) : null}
+            <Text className="text-sm text-muted">{t("product.alteration")}</Text>
+          </View>
 
           <Accordion
             items={[
@@ -122,11 +140,7 @@ function Detail({ item }: { item: Product }) {
 
           <View>
             <Text className="mb-4 font-serif text-2xl text-ink">{t("product.related")}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              {product.filter((p) => p.id !== item.id && p.category === item.category).map((p) => (
-                <ProductCard key={p.id} item={p} />
-              ))}
-            </ScrollView>
+            <ProductGrid items={product.filter((p) => p.id !== item.id && p.category === item.category).slice(0, 4)} />
           </View>
         </View>
       </ScrollView>

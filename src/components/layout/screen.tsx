@@ -1,8 +1,9 @@
 import { router } from "expo-router";
-import { ArrowLeft, Bell } from "lucide-react-native";
+import { ArrowLeft } from "lucide-react-native";
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { NotificationBell } from "@/features/notifications/bell";
 import { SearchButton } from "@/features/search/search-button";
 
 type Props = {
@@ -29,15 +30,13 @@ export function Screen({ title, children, tab, right, footer }: Props) {
               <ArrowLeft size={22} color="#141414" />
             </TouchableOpacity>
           )}
-          <Text className="flex-1 font-serif text-2xl text-ink" numberOfLines={1}>{title}</Text>
+          <Text className="flex-1 font-serif text-2xl uppercase text-ink" numberOfLines={1}>{title}</Text>
         </View>
         <View className="flex-row items-center gap-4">
           {right ?? (
             <>
               <SearchButton />
-              <TouchableOpacity onPress={() => router.push("/notification")}>
-                <Bell size={22} color="#141414" />
-              </TouchableOpacity>
+              <NotificationBell />
             </>
           )}
         </View>

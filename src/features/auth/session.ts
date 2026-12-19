@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { unregisterPushToken } from "@/features/notifications/push-token";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 import { create } from "zustand";
@@ -27,7 +28,7 @@ type Session = {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (input: { email: string; password: string; firstName: string; lastName: string; phone: string; birthDate: string | null }) => Promise<void>;
   signOut: () => Promise<void>;
-  updateProfile: (input: { firstName: string; lastName: string; phone: string; birthDate: string | null }) => Promise<void>;
+  updateProfile: (input: { firstName?: string; lastName?: string; phone?: string; birthDate?: string | null; marketingOptIn?: boolean }) => Promise<void>;
 };
 
 type TokenReply = { token: string; expiresAt: string };
@@ -64,6 +65,7 @@ export const useSession = create<Session>()((set, get) => {
     signIn: (email, password) => open("login", { email: email.trim(), password }),
     signUp: (input) => open("register", { ...input, email: input.email.trim(), marketingOptIn: false }),
     signOut: async () => {
+      await unregisterPushToken(get().token);
       await storage.clear();
       set({ token: null, profile: null });
     },

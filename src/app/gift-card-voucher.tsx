@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 
 import { Screen } from "@/components/layout/screen";
+import { Button } from "@/components/ui/button";
 import { Card, EmptyState } from "@/components/ui/card";
 import { router } from "expo-router";
 import { apiSend } from "@/data/api";
@@ -40,13 +41,15 @@ export default function GiftCardVoucherScreen() {
       <Text className="font-serif text-2xl text-ink">{t("voucher.available")}</Text>
       {vouchers.length === 0 ? <Text className="text-sm text-muted">{t("voucher.noneAvailable")}</Text> : vouchers.map((v) => (
         <Card key={v.id} className="gap-1">
-          <Text className="text-base font-semibold text-ink">{v.code}</Text>
+          <Text className="text-base font-semibold text-ink" selectable>{v.code}</Text>
+          {v.audience !== "all" && <Text className="text-xs font-semibold uppercase tracking-widest text-muted">{t(`voucher.audience.${v.audience}`)}</Text>}
           <Text className="text-sm text-ink">{v.title[locale]}</Text>
           <Text className="text-sm text-accent">
             {v.discountType === "percent" ? t("voucher.percentOff", { value: v.value }) : v.discountType === "amount" ? t("voucher.amountOff", { amount: formatRupiah(v.value) }) : t("voucher.shippingOff", { amount: formatRupiah(v.value) })}
           </Text>
           {v.minSpend > 0 && <Text className="text-xs text-muted">{t("voucher.minSpend", { amount: formatRupiah(v.minSpend) })}</Text>}
           <Text className="text-xs text-muted">{t("voucher.useBy", { date: formatDate(v.endsAt, locale) })}</Text>
+          <Button className="mt-2 self-start" variant="outline" label={t("voucher.useNow")} onPress={() => router.push({ pathname: "/checkout", params: { voucher: v.code } })} />
         </Card>
       ))}
       <Card className="gap-1">

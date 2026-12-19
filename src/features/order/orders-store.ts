@@ -19,6 +19,8 @@ export type AppOrder = {
   trackingNumber: string | null;
   recipient: { address: string; phone: string };
   paymentUrl: string | null;
+  /** Ada cara bayar yang bisa ditampilkan di layar Pembayaran (pesanan belum dibayar). */
+  hasPaymentInstruction: boolean;
   /** Id baris pesanan di backend per `${productId}-${size}`; dipakai untuk menulis ulasan. */
   itemIds: Record<string, string>;
 };
@@ -28,7 +30,7 @@ const STATUS: Record<C.OrderStatus, OrderStatus> = {
   cancelled: "cancelled", return_requested: "returnRequested", refunded: "refunded",
 };
 
-type ApiOrder = C.Order & { items?: C.OrderItem[]; shipment?: C.Shipment | null; paymentPage?: { redirectUrl?: string } | null };
+type ApiOrder = C.Order & { items?: C.OrderItem[]; shipment?: C.Shipment | null; paymentPage?: { redirectUrl?: string } | null; paymentInstruction?: unknown };
 
 function toOrder(o: ApiOrder, methods: Map<string, C.ShippingMethod>): AppOrder {
   const method = o.shipment ? methods.get(o.shipment.methodId) : undefined;
@@ -49,6 +51,7 @@ function toOrder(o: ApiOrder, methods: Map<string, C.ShippingMethod>): AppOrder 
     trackingNumber: o.shipment?.trackingNumber ?? null,
     recipient: { address: [a.street, a.city, a.province, a.postalCode].join(", "), phone: a.phone },
     paymentUrl: o.paymentPage?.redirectUrl ?? null,
+    hasPaymentInstruction: !!o.paymentInstruction,
     itemIds: Object.fromEntries((o.items ?? []).flatMap((i) => { const pid = productIdOf(i.productId); return pid === undefined ? [] : [[`${pid}-${i.size}`, i.id]]; })),
   };
 }
