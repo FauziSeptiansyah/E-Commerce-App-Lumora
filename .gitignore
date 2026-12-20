@@ -40,3 +40,6 @@ yarn-error.*
 *.tsbuildinfo
 
 app-example
+
+# Aset gambar hasil olahan (bahan kerja, tidak dipakai kode)
+assets/images-2/
