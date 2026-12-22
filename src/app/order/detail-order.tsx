@@ -12,6 +12,7 @@ import type * as C from "@/types/contract";
 import { priceLines } from "@/features/cart/store";
 import { errorMessage, useSession } from "@/features/auth/session";
 import { useOrders } from "@/features/order/orders-store";
+import { TrackingSection } from "@/features/order/tracking";
 import { PaymentCard } from "@/features/payment/payment-card";
 import { useSignInTitle } from "@/features/auth/use-sign-in-title";
 import { useI18n } from "@/i18n";
@@ -50,6 +51,9 @@ export default function DetailOrderScreen() {
 
   return (
     <Screen title={t("order.detailTitle")}>
+      {(order.status === "packed" || order.trackingNumber) && order.status !== "cancelled" && (
+        <TrackingSection key={`${order.id}-${order.status}-${order.trackingNumber}`} order={order} />
+      )}
       <Text className="font-serif text-3xl text-ink">{t(`order.status.${order.status}`)}</Text>
       <Card>
         <Rows rows={[[t("order.invoice"), order.invoice], [t("order.date"), formatDate(order.createdAt, locale)]]} />

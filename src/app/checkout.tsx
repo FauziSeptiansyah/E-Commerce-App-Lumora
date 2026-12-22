@@ -22,7 +22,7 @@ import { useSignInTitle } from "@/features/auth/use-sign-in-title";
 import { useI18n } from "@/i18n";
 import { formatRupiah } from "@/lib/format";
 
-type Quote = { itemsSubtotal: number; voucherDiscount: number; memberDiscount: number; shippingFee: number; shippingDiscount: number; grandTotal: number };
+type Quote = { itemsSubtotal: number; voucherDiscount: number; memberDiscount: number; shippingFee: number; shippingDiscount: number; grandTotal: number; shippingEtdDays?: string };
 
 export default function CheckoutScreen() {
   const { t } = useI18n();
@@ -43,7 +43,7 @@ export default function CheckoutScreen() {
   const [note, setNote] = useState("");
   const [quote, setQuote] = useState<Quote | null>(null);
   // Ongkir tiap layanan untuk alamat dan isi keranjang sekarang; "unavailable" bila kurir tidak melayani provinsi itu.
-  const [availability, setAvailability] = useState<{ key: string; byMethod: Record<string, number | "unavailable" | "unknown"> }>({ key: "", byMethod: {} });
+  const [availability, setAvailability] = useState<{ key: string; byMethod: Record<string, Quote | "unavailable" | "unknown"> }>({ key: "", byMethod: {} });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -90,7 +90,7 @@ export default function CheckoutScreen() {
     void Promise.all(
       shippingMethods.map(async (m) => {
         try {
-          return [m.id, (await apiSend<Quote>("POST", "me/checkout/quote", { token, body: toBody(m.id) })).shippingFee] as const;
+          return [m.id, await apiSend<Quote>("POST", "me/checkout/quote", { token, body: toBody(m.id) })] as const;
         } catch (e) {
           // Pesan backend: "layanan kurir tidak tersedia untuk provinsi ...". Galat lain (stok, voucher) bukan soal kurir.
           return [m.id, /kurir/i.test(errorMessage(e)) ? "unavailable" : "unknown"] as const;
@@ -175,7 +175,11 @@ export default function CheckoutScreen() {
           value: m.id,
           label: `${m.courierName} ${m.serviceName}`,
           disabled: status === "unavailable",
-          hint: status === "unavailable" ? t("session.shipUnavailable", { province }) : typeof status === "number" ? formatRupiah(status) : undefined,
+          hint: status === "unavailable"
+            ? t("session.shipUnavailable", { province })
+            : typeof status === "object"
+              ? [formatRupiah(status.shippingFee), status.shippingEtdDays && t("session.shipEta", { days: status.shippingEtdDays })].filter(Boolean).join(" · ")
+              : undefined,
         };
       })} />
       <Text className="mt-2 font-serif text-2xl text-ink">{t("session.paymentMethod")}</Text>

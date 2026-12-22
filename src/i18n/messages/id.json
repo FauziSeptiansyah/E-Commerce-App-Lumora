@@ -375,7 +375,8 @@
     "openPayment": "Buka halaman pembayaran",
     "voucherApplied": "Kode dipakai.",
     "expired": "Sesi berakhir, silakan masuk lagi.",
-    "shipUnavailable": "Tidak tersedia ke {province}"
+    "shipUnavailable": "Tidak tersedia ke {province}",
+    "shipEta": "estimasi {days} hari"
   },
   "review": {
     "title": "Tulis ulasan",
@@ -454,5 +455,41 @@
     "sunday": "Minggu",
     "directions": "Petunjuk arah",
     "call": "Telepon"
+  },
+  "tracking": {
+    "openBiteship": "Lihat di Biteship",
+    "events": {
+      "confirmed": "Pengiriman diterima",
+      "scheduled": "Penjemputan dijadwalkan",
+      "allocated": "Kurir ditugaskan",
+      "pickingup": "Kurir menuju penjemputan",
+      "picked": "Paket dijemput kurir",
+      "intransit": "Paket dalam perjalanan",
+      "droppingoff": "Paket diantar ke alamat",
+      "delivered": "Paket sampai",
+      "onhold": "Pengiriman ditahan",
+      "rejected": "Pengiriman ditolak",
+      "couriernotfound": "Kurir tidak ditemukan",
+      "cancelled": "Pengiriman dibatalkan",
+      "returnintransit": "Paket dikembalikan ke penjual",
+      "returned": "Paket sudah kembali",
+      "disposed": "Paket dimusnahkan"
+    },
+    "origin": "Toko",
+    "waiting": "Paket sedang disiapkan penjual.",
+    "problem": "Pengiriman bermasalah. Hubungi bantuan.",
+    "created": "Pesanan dibuat",
+    "steps": {
+      "packed": "Dikemas",
+      "pickup": "Menunggu kurir",
+      "transit": "Dalam perjalanan",
+      "delivering": "Diantar",
+      "delivered": "Sampai"
+    },
+    "title": "Lacak paket",
+    "empty": "Belum ada riwayat dari kurir. Coba lagi beberapa saat lagi.",
+    "retry": "Coba lagi",
+    "destination": "Tujuan",
+    "approx": "Perkiraan: titik di peta adalah pusat kota, bukan posisi kurir."
   }
 }

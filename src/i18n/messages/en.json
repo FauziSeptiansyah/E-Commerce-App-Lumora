@@ -375,7 +375,8 @@
     "openPayment": "Open payment page",
     "voucherApplied": "Code applied.",
     "expired": "Your session has ended. Please sign in again.",
-    "shipUnavailable": "Not available to {province}"
+    "shipUnavailable": "Not available to {province}",
+    "shipEta": "est. {days} days"
   },
   "review": {
     "title": "Write a review",
@@ -454,5 +455,41 @@
     "sunday": "Sunday",
     "directions": "Get directions",
     "call": "Call"
+  },
+  "tracking": {
+    "openBiteship": "View on Biteship",
+    "events": {
+      "confirmed": "Shipment received",
+      "scheduled": "Pickup scheduled",
+      "allocated": "Courier assigned",
+      "pickingup": "Courier heading to pickup",
+      "picked": "Picked up by courier",
+      "intransit": "In transit",
+      "droppingoff": "Out for delivery",
+      "delivered": "Delivered",
+      "onhold": "On hold",
+      "rejected": "Rejected",
+      "couriernotfound": "No courier found",
+      "cancelled": "Shipment cancelled",
+      "returnintransit": "Returning to seller",
+      "returned": "Returned",
+      "disposed": "Disposed"
+    },
+    "origin": "Store",
+    "waiting": "The seller is preparing your package.",
+    "problem": "There is a delivery problem. Please contact support.",
+    "created": "Order placed",
+    "steps": {
+      "packed": "Packed",
+      "pickup": "Awaiting courier",
+      "transit": "In transit",
+      "delivering": "Out for delivery",
+      "delivered": "Delivered"
+    },
+    "title": "Track package",
+    "empty": "No updates from the courier yet. Please check again later.",
+    "retry": "Try again",
+    "destination": "Destination",
+    "approx": "Approximate: map points are city centres, not the courier's position."
   }
 }
