@@ -45,3 +45,7 @@ cp .env.example .env.local   # EXPO_PUBLIC_API_URL
 ```
 
 Emulator Android memakai `http://10.0.2.2:8080`; HP asli memakai IP laptop. Token masuk disimpan di SecureStore perangkat. Tidak ada lagi data contoh lokal; tipe kontrak ada di `src/types/contract.ts` (dihasilkan `npm run sync` di Data-Contract-Lumora).
+
+## Hak cipta
+
+© 2026 Fauzi Septiansyah dan kontributor. Semua hak dilindungi. Kode ini hanya untuk dilihat, tidak boleh disalin, diubah, disebarkan, atau digunakan ulang tanpa izin tertulis.
