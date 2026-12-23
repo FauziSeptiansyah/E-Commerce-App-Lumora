@@ -22,7 +22,7 @@ import { useSignInTitle } from "@/features/auth/use-sign-in-title";
 import { useI18n } from "@/i18n";
 import { formatRupiah } from "@/lib/format";
 
-type Quote = { itemsSubtotal: number; voucherDiscount: number; memberDiscount: number; shippingFee: number; shippingDiscount: number; grandTotal: number; shippingEtdDays?: string };
+type Quote = { itemsSubtotal: number; voucherDiscount: number; memberDiscount: number; shippingFee: number; shippingDiscount: number; grandTotal: number; shippingEtdDays?: string; shippingSource?: "biteship" | "store" };
 
 export default function CheckoutScreen() {
   const { t } = useI18n();
@@ -199,6 +199,7 @@ export default function CheckoutScreen() {
             [t("checkout.total"), quote ? formatRupiah(quote.grandTotal) : t("session.calculating")],
           ]}
         />
+        {quote?.shippingSource === "store" && <Text className="text-xs text-muted">{t("checkout.shipStore")}</Text>}
       </Card>
 
       <Accordion

@@ -21,6 +21,8 @@ Semua perubahan app mobile yang perlu diketahui, disusun menurut waktu catatan d
 
 | Waktu | Catatan |
 |---|---|
+| 2026-12-22 22:54 | [Tampilan lacak paket dirapikan](2026-12-22_2254.md) |
+| 2026-12-22 21:50 | [Catatan tarif toko di ringkasan checkout](2026-12-22_2150.md) |
 | 2026-12-20 01:04 | [Notifikasi dari server, pembayaran VA/QRIS di dalam app, saklar promo, dan voucher yang bisa dipakai](2026-12-20_0104.md) |
 | 2026-12-22 14:27 | [Lacak paket dengan peta, ongkir Biteship](2026-12-22_1427.md) |
 | 2026-12-19 21:37 | [Pembayaran Core API Midtrans dan push notification](2026-12-19_2137.md) |

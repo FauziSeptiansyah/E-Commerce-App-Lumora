@@ -198,7 +198,8 @@
       "assist": "Contact support@lumora.co.id.",
       "secureTitle": "Secure payment",
       "secure": "Payments will be handled by a trusted payment provider."
-    }
+    },
+    "shipStore": "Shipping uses the store's rate, not the courier's live rate."
   },
   "order": {
     "title": "My Orders",
@@ -490,6 +491,9 @@
     "empty": "No updates from the courier yet. Please check again later.",
     "retry": "Try again",
     "destination": "Destination",
-    "approx": "Approximate: map points are city centres, not the courier's position."
+    "approx": "Approximate: map points are city centres, not the courier's position.",
+    "legendLast": "Estimated position",
+    "legendPassed": "Passed through",
+    "legendDestination": "Destination"
   }
 }

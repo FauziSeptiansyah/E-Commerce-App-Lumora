@@ -51,10 +51,10 @@ export default function DetailOrderScreen() {
 
   return (
     <Screen title={t("order.detailTitle")}>
+      <Text className="font-serif text-3xl text-ink">{t(`order.status.${order.status}`)}</Text>
       {(order.status === "packed" || order.trackingNumber) && order.status !== "cancelled" && (
         <TrackingSection key={`${order.id}-${order.status}-${order.trackingNumber}`} order={order} />
       )}
-      <Text className="font-serif text-3xl text-ink">{t(`order.status.${order.status}`)}</Text>
       <Card>
         <Rows rows={[[t("order.invoice"), order.invoice], [t("order.date"), formatDate(order.createdAt, locale)]]} />
       </Card>

@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { ApiError, apiSend } from "@/data/api";
 import { errorMessage, useSession } from "@/features/auth/session";
 import { useI18n } from "@/i18n";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 
 import type { AppOrder } from "./orders-store";
 import { TrackingMap } from "./tracking-map";
@@ -28,6 +28,11 @@ const PROBLEMS = ["cancelled", "rejected", "couriernotfound", "disposed", "retur
 
 /** Status Biteship yang punya judul di i18n (tracking.events). */
 const EVENTS = ["confirmed", "scheduled", "allocated", "pickingup", "picked", "intransit", "droppingoff", "delivered", "onhold", "rejected", "couriernotfound", "cancelled", "returnintransit", "returned", "disposed"] as const;
+/** Tanggal dan jam kurir (WIB) menjadi "22 Desember 2026 pukul 22.12 WIB"; bila bentuknya tidak dikenal, ditampilkan apa adanya. */
+function eventTime(date: string, time: string, locale: "id" | "en") {
+  const at = new Date(`${date}T${time.slice(0, 8)}+07:00`);
+  return Number.isNaN(at.getTime()) ? [date, time.slice(0, 5)].filter(Boolean).join(" ") : formatDateTime(at.toISOString(), locale);
+}
 const plain = (status = "") => status.toLowerCase().replace(/[^a-z]/g, "");
 
 /** Tahap yang sedang berjalan. Status kurir ditulis "dropping_off" atau "droppingOff", jadi disamakan dulu. */
@@ -83,7 +88,7 @@ export function TrackingSection({ order }: { order: AppOrder }) {
       return {
         title: event ? t(`tracking.events.${event}`) : e.description,
         note: event ? e.description : "",
-        detail: [e.date, e.time.slice(0, 5), e.city].filter(Boolean).join(" · "),
+        detail: [eventTime(e.date, e.time, locale), e.city].filter(Boolean).join(" · "),
       };
     }),
     { title: t("tracking.created"), note: "", detail: formatDate(order.createdAt, locale) },
@@ -94,6 +99,14 @@ export function TrackingSection({ order }: { order: AppOrder }) {
       {(path.length > 0 || destination) && (
         <>
           <TrackingMap html={trackingMapHtml(path, destination)} />
+          <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1">
+            {([["bg-ink", "legendLast"], ["bg-[#8a8680]", "legendPassed"], ["bg-[#2f7d4f]", "legendDestination"]] as const).map(([color, key]) => (
+              <View key={key} className="flex-row items-center gap-1.5">
+                <View className={`h-2.5 w-2.5 rounded-full ${color}`} />
+                <Text className="text-xs text-muted">{t(`tracking.${key}`)}</Text>
+              </View>
+            ))}
+          </View>
           <Text className="text-xs text-muted">{t("tracking.approx")}</Text>
         </>
       )}
@@ -136,14 +149,14 @@ export function TrackingSection({ order }: { order: AppOrder }) {
               </View>
               <View className="flex-1 pb-3">
                 <Text className={index === 0 ? "text-sm font-semibold text-ink" : "text-sm text-muted"}>{record.title}</Text>
-                {record.note ? <Text className="text-xs text-muted">{record.note}</Text> : null}
+                {record.note ? <Text className="text-xs text-muted" numberOfLines={3}>{record.note}</Text> : null}
                 <Text className="text-xs text-muted">{record.detail}</Text>
               </View>
             </View>
           ))}
         </View>
         {tracking?.link?.startsWith("https://track.biteship.com/") && (
-          <Button label={t("tracking.openBiteship")} onPress={() => void Linking.openURL(tracking.link!)} />
+          <Button variant="outline" label={t("tracking.openBiteship")} onPress={() => void Linking.openURL(tracking.link!)} />
         )}
       </Card>
     </View>

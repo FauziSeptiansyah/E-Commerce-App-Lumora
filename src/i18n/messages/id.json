@@ -198,7 +198,8 @@
       "assist": "Hubungi support@lumora.co.id.",
       "secureTitle": "Pembayaran aman",
       "secure": "Pembayaran akan diproses oleh penyedia pembayaran tepercaya."
-    }
+    },
+    "shipStore": "Ongkir memakai tarif toko, bukan tarif kurir langsung."
   },
   "order": {
     "title": "Pesanan Saya",
@@ -490,6 +491,9 @@
     "empty": "Belum ada riwayat dari kurir. Coba lagi beberapa saat lagi.",
     "retry": "Coba lagi",
     "destination": "Tujuan",
-    "approx": "Perkiraan: titik di peta adalah pusat kota, bukan posisi kurir."
+    "approx": "Perkiraan: titik di peta adalah pusat kota, bukan posisi kurir.",
+    "legendLast": "Perkiraan posisi",
+    "legendPassed": "Kota dilewati",
+    "legendDestination": "Tujuan"
   }
 }
